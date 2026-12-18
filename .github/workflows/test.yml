@@ -25,3 +25,19 @@ jobs:
       - name: epub-publisher tests
         working-directory: plugins/epub-publisher/skills/epub-publisher
         run: python -I scripts/epub_publisher.py test
+      - name: Typst for the pdf-publisher compile tests (3.12 job only; 3.9 skips them)
+        if: matrix.image == 'python:3.12-slim'
+        run: |
+          python - <<'PY'
+          import io, lzma, tarfile, urllib.request
+          url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
+          data = lzma.decompress(urllib.request.urlopen(url).read())
+          with tarfile.open(fileobj=io.BytesIO(data)) as t:
+              m = next(x for x in t.getmembers() if x.name.endswith("/typst"))
+              m.name = "typst"
+              t.extract(m, "/usr/local/bin")
+          PY
+          typst --version
+      - name: pdf-publisher tests
+        working-directory: plugins/pdf-publisher/skills/pdf-publisher
+        run: python -I scripts/pdf_publisher.py test
