@@ -3,26 +3,20 @@ on: [push, pull_request]
 jobs:
   test:
     name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Python 3.12 (Ubuntu)
-            os: ubuntu-latest
-            python: "3.12"
-          - name: macOS system Python (the one other agents may pick)
-            os: macos-latest
-            python: ""
+          - name: Python 3.12
+            image: python:3.12-slim
+          - name: Python 3.9 (as macOS /usr/bin/python3; no tomllib)
+            image: python:3.9-slim
+    container: ${{ matrix.image }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        if: matrix.python != ''
-        with:
-          python-version: ${{ matrix.python }}
       - name: idml-publisher tests
         working-directory: plugins/idml-publisher/skills/idml-publisher
         run: |
-          PY=$([ -n "${{ matrix.python }}" ] && echo python || echo /usr/bin/python3)
-          $PY --version
-          $PY -I scripts/idml_publisher.py test
+          python --version
+          python -I scripts/idml_publisher.py test

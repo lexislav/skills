@@ -56,6 +56,6 @@ Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md
   command, `scripts/idml_publisher.py`.
 - **Python version.** A bare environment (as another agent might start it) runs macOS's
   `/usr/bin/python3`, which is 3.9 and has no `tomllib`. `scripts/mini_toml.py` is the fallback;
-  a test checks it reads every language file exactly like `tomllib`. CI runs Python 3.12 on Ubuntu and the system Python on macOS (GitHub no longer offers 3.9 on Ubuntu).
+  a test checks it reads every language file exactly like `tomllib`. CI runs Python 3.12 and 3.9 in Docker containers (`python:3.x-slim`): GitHub's Ubuntu runner no longer offers 3.9, and the macOS runner sat in the queue until it was cancelled.
 - **Portability check.** Copy the skill folder somewhere else, then run
   `env -i PATH=/usr/bin:/bin /usr/bin/python3 -I scripts/idml_publisher.py test`.
