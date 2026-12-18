@@ -34,7 +34,7 @@ More will follow (planned: EPUB and print-PDF publishers that share the text-pre
 ### Claude Code (recommended)
 
 ```
-/plugin marketplace add lexislav/claude-skills
+/plugin marketplace add lexislav/skills
 /plugin install idml-publisher@lexislav
 ```
 
@@ -55,11 +55,11 @@ Claude picks the skill by itself. You don't need to name it.
 Clone the repository once, then link the skill folder into your agent's skills folder:
 
 ```bash
-git clone https://github.com/lexislav/claude-skills.git ~/claude-skills
-ln -s ~/claude-skills/plugins/idml-publisher/skills/idml-publisher ~/.codex/skills/idml-publisher
+git clone https://github.com/lexislav/skills.git ~/skills
+ln -s ~/skills/plugins/idml-publisher/skills/idml-publisher ~/.codex/skills/idml-publisher
 ```
 
-`git pull` in `~/claude-skills` then updates every agent that links to it.
+`git pull` in `~/skills` then updates every agent that links to it.
 
 Each agent looks for skills in its own folder, and the paths change between versions, so check
 your agent's documentation:
