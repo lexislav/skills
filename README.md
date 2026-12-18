@@ -27,8 +27,7 @@ it makes the agent do a recurring job *your* way, every time:
 |---|---|
 | [**idml-publisher**](plugins/idml-publisher/README.md) | turn a PDF, Word document, Markdown or plain text into an InDesign/Affinity file (IDML). You get clean paragraphs, real paragraph and character styles, correct typography for the language (17 languages, with detailed rules for Czech) and balanced headings. |
 | [**epub-publisher**](plugins/epub-publisher/README.md) | turn the same sources, or the reviewed text of an IDML job, into an EPUB 3 e-book. You get one chapter per story, a table of contents from the headings, CSS generated from the same styles, and the same language typography as in print. |
-
-More will follow (planned: a print-PDF publisher that shares the same text core).
+| [**pdf-publisher**](plugins/pdf-publisher/README.md) | typeset the same text into a finished PDF without a layout program: a print PDF with bleed, crop marks and CMYK, or a screen PDF with links, bookmarks and accessibility tags. Uses [Typst](https://typst.app), which must be installed. |
 
 ## Install
 
@@ -38,6 +37,7 @@ More will follow (planned: a print-PDF publisher that shares the same text core)
 /plugin marketplace add lexislav/skills
 /plugin install idml-publisher@lexislav
 /plugin install epub-publisher@lexislav
+/plugin install pdf-publisher@lexislav
 ```
 
 Restart Claude Code if it asks you to. Then ask in plain words, for example:
@@ -60,6 +60,7 @@ Clone the repository once, then link the skill folder into your agent's skills f
 git clone https://github.com/lexislav/skills.git ~/skills
 ln -s ~/skills/plugins/idml-publisher/skills/idml-publisher ~/.codex/skills/idml-publisher
 ln -s ~/skills/plugins/epub-publisher/skills/epub-publisher ~/.codex/skills/epub-publisher
+ln -s ~/skills/plugins/pdf-publisher/skills/pdf-publisher ~/.codex/skills/pdf-publisher
 ```
 
 `git pull` in `~/skills` then updates every agent that links to it.
