@@ -104,6 +104,7 @@ class Compile(unittest.TestCase):
                     self.assertTrue(info["title"])
                     self.assertGreaterEqual(info["bookmarks"], 1)
                     self.assertIn("Standard: PDF/A-2A + PDF/UA-1", report)
+                    self.assertRegex(report, r"\n  ICC-based RGB \(sRGB[^)]*\): \d+")
                     if "sample-report" in src:
                         self.assertIn("https://www.priklad.cz/projekty/studanka-u-lipove-zaverecna-zprava-2025",
                                       info["links"])
@@ -145,6 +146,7 @@ class Compile(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 2)
             self.assertIn("font family not found: No Such Font Family", r.stdout)
+            self.assertIn("asked for by paragraph style @", r.stdout)
             self.assertFalse((Path(d) / "x.pdf").exists())
 
 

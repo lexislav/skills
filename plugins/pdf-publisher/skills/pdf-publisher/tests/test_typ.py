@@ -40,8 +40,7 @@ def unquote(lit):
 
 def load(src, preset):
     cfg = json.loads((SKILL / "presets" / preset / "styles.json").read_text(encoding="utf-8"))
-    ps = dict(cfg["paragraph_styles"], img={"name": "Image"})
-    return cfg, tagged.read(SKILL / src, ps, cfg.get("aliases", {}))
+    return cfg, tagged.read(SKILL / src, cfg["paragraph_styles"], cfg.get("aliases", {}))
 
 
 def generate(src, preset, target, **kw):
@@ -174,7 +173,7 @@ class Generate(unittest.TestCase):
             t = Path(d) / "t.txt"
             t.write_text("=== A | cols=1\n@text Picture:\n@img pic.png | grey square\n", encoding="utf-8")
             cfg = json.loads((SKILL / "presets/a4-report/styles.json").read_text(encoding="utf-8"))
-            st = tagged.read(t, dict(cfg["paragraph_styles"], img={}), {})
+            st = tagged.read(t, cfg["paragraph_styles"], {})
             job = B.Job(cfg, target="print", base=Path(d))
             typ = job.typ(st)
             self.assertIn('alt: "grey square"', typ)

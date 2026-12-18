@@ -1,6 +1,7 @@
 """PDF post-processing on a minimal hand-made PDF: BleedBox by incremental update, output
 intent, inspection. No Typst needed."""
 import re
+import struct
 import sys
 import unittest
 import zlib
@@ -118,6 +119,32 @@ class Inspect(unittest.TestCase):
         self.assertEqual(info["bookmarks"], 1)
         self.assertEqual(info["title"], "Demo (test)")
         self.assertTrue(info["tagged"])
+
+    def test_colour_spaces_are_named(self):
+        def icc_v2(text):
+            tag = b"desc" + b"\0" * 4 + struct.pack(">I", len(text) + 1) + text.encode() + b"\0"
+            return b"\0" * 128 + struct.pack(">I4sII", 1, b"desc", 144, len(tag)) + tag
+
+        def icc_v4(text):
+            raw = text.encode("utf-16-be")
+            tag = b"mluc" + b"\0" * 4 + struct.pack(">II2s2sII", 1, 12, b"en", b"US", len(raw), 28) + raw
+            return b"\0" * 128 + struct.pack(">I4sII", 1, b"desc", 144, len(tag)) + tag
+
+        self.assertEqual(pdfbox.icc_description(icc_v2("sRGB IEC61966-2.1")), "sRGB IEC61966-2.1")
+        self.assertEqual(pdfbox.icc_description(icc_v4("Coated FOGRA39")), "Coated FOGRA39")
+        self.assertIsNone(pdfbox.icc_description(b"short"))
+
+        class Stub:                                # pdf.get for direct objects
+            def get(self, o):
+                return o
+        N = pdfbox.Name
+        spaces = {N("CS0"): [N("ICCBased"), pdfbox.Stream({"N": 3}, icc_v2("sRGB"))],
+                  N("CS1"): [N("Separation"), N("Gold"), N("DeviceCMYK"), {}]}
+        info = {"color_ops": {}}
+        pdfbox._scan_ops(b"/CS0 cs 1 0 0 scn 0 1 0 scn /CS1 CS 0.5 SCN 0 0 0 1 k 0.5 g 1 0 0 rg "
+                         b"/DeviceCMYK cs 0 0 0 1 sc", info, Stub(), spaces)
+        self.assertEqual(info["color_ops"], {"ICC-based RGB (sRGB)": 2, "Separation (Gold)": 1,
+                                             "CMYK": 2, "Gray": 1, "RGB": 1})
 
     def test_parser_values(self):
         p = pdfbox.Parser(b"<< /A [1 0 R 2.5 -3 (x\\)y) <48 49> /N true null] /B << /C /D >> >>")

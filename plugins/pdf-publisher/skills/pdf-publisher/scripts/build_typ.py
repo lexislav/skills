@@ -3,7 +3,7 @@ Tagged text + styles.json → Typst source (.typ) for a print or screen PDF.
 
   job = Job(cfg, target="print", lang="cs", bleed_mm=3, marks=False, base=Path("job/"))
   src = job.typ(stories)          # stories from tagged.read
-  job.fonts_needed                # {(family, weight, italic)}
+  job.fonts_needed                # {(family, weight, italic): {"line": first use, "styles": [...]}}
   job.images, job.warnings, job.story_info
 
 The design (engine choice, mapping of every style property, limits) is in
@@ -126,7 +126,7 @@ class Job:
         self.ext = (max(self.bleed, 3 * MM) + MARK_LEN + 1 * MM) if self.marks else self.bleed
         self.lang = (lang or d.get("language", "en")).lower()
         self.ps = dict(cfg["paragraph_styles"])
-        self.ps.setdefault("img", {"name": "Image"})
+        self.ps.setdefault("img", {"name": "Image"})   # so eff("img", "span") works without an img style
         self.aliases = cfg.get("aliases", {})
         self.cs = dict(cfg.get("character_styles", {}))
         self.cs.setdefault("nb", {"name": "No break", "nobreak": True})
@@ -138,7 +138,7 @@ class Job:
         self.title, self.author = title or self.pdf.get("title"), author or self.pdf.get("author")
         self.image_dir = image_dir
         self._packs = {}
-        self.fonts_needed = {}          # (family, weight, italic) -> first use
+        self.fonts_needed = {}          # (family, weight, italic) -> {"line", "styles"}
         self.warnings, self.images, self.story_info = [], [], []
         self.notes_to_designer = 0
         self.left_out = []
@@ -190,9 +190,12 @@ class Job:
     def family(self, fam):
         return self.font_map.get(fam, fam)
 
-    def need_font(self, family, style_name, where):
+    def need_font(self, family, style_name, where, style_label):
+        """Record a font variant and which style asks for it (named in a missing-font error)."""
         w, it = weight_of(style_name)
-        self.fonts_needed.setdefault((self.family(family), w, it), where)
+        rec = self.fonts_needed.setdefault((self.family(family), w, it), {"line": where, "styles": []})
+        if style_label not in rec["styles"]:
+            rec["styles"].append(style_label)
 
     # ---- paragraph style → Typst functions
     def text_args(self, key, size_only=False):
@@ -261,14 +264,17 @@ class Job:
         """Apply character styles (a set of keys) to a Typst expression."""
         fam = self.eff(para_key, "font", "Libertinus Serif")
         style = self.eff(para_key, "style", "Regular")
+        owner = f"paragraph style @{para_key}"
         args, wrappers = [], []
         for k in sorted(keys):
             c = self.cs.get(k, {})
             if "font" in c:
                 fam = c["font"]
+                owner = f"character style {{{k}:}} in @{para_key}"
                 args.append(f"font: {typ_str(self.family(fam))}")
             if "style" in c:
                 style = c["style"]
+                owner = f"character style {{{k}:}} in @{para_key}"
                 w, it = weight_of(style)
                 args += [f"weight: {w}", f'style: "{"italic" if it else "normal"}"']
             if "color" in c:
@@ -289,7 +295,7 @@ class Job:
                 wrappers.append("smallcaps")
             if c.get("nobreak") or k == "nb":
                 wrappers.append("box")
-        self.need_font(fam, style, f"line {line}")
+        self.need_font(fam, style, f"line {line}", owner)
         if args:
             expr = f"text({', '.join(args)}, {expr})"
         for w in wrappers:
@@ -338,7 +344,8 @@ class Job:
                         expr = f"link({typ_str(href)}, {expr})"
                 cur.append(expr)
         if not runs:
-            self.need_font(self.eff(para_key, "font", "Libertinus Serif"), self.eff(para_key, "style", "Regular"), f"line {line}")
+            self.need_font(self.eff(para_key, "font", "Libertinus Serif"), self.eff(para_key, "style", "Regular"),
+                           f"line {line}", f"paragraph style @{para_key}")
         segs.append(cur)
         return ["{" + "; ".join(s) + "}" if s else "[]" for s in segs]
 
@@ -720,8 +727,8 @@ class Job:
             row = self.cells(key, segs) if stops else "{it.body(); h(1fr); it.page()}"
             rules.append(f"#show outline.entry.where(level: {level}): it => "
                          f"link(it.element.location(), ps-{key}({row}))")
-            self.fonts_needed.setdefault((self.family(self.eff(key, "font", "Libertinus Serif")),
-                                          *weight_of(self.eff(key, "style", "Regular"))), "TOC")
+            self.need_font(self.eff(key, "font", "Libertinus Serif"), self.eff(key, "style", "Regular"),
+                           "TOC", f"paragraph style @{key} (TOC)")
         rules.append("#show outline.entry: it => { v(0pt); it }")
         return "\n".join(rules)
 

@@ -48,7 +48,7 @@ engine with the line breaking of TeX. Why Typst, and how every style setting map
   languages in the metadata, **tagged PDF/UA-1 + PDF/A-2a** when the content allows it, pictures
   downsampled to 150 ppi (macOS).
 - **A report:** page plan per story, page boxes, the PDF standard reached, embedded fonts,
-  colour operators, picture resolution, left-out paragraphs, places the typography rules
+  colour spaces used, picture resolution, left-out paragraphs, places the typography rules
   probably missed, and what the tool does not check.
 
 ## Install
@@ -86,8 +86,17 @@ python3 scripts/pdf_publisher.py typ text.txt --styles styles.json -o out.typ   
 python3 scripts/pdf_publisher.py test
 ```
 
-Fonts from a font manager may need `--font-path ~/path/to/fonts`. The build stops when a font
-or one of its weights is missing; it never swaps a font silently.
+The build stops when a font or one of its weights is missing, and names the styles that ask
+for it; it never swaps a font silently. Fonts from a font manager (RightFont, Adobe Fonts) may
+need `--font-path`: when the script finds the missing family in a font manager's folder, it
+prints the exact path. To avoid repeating it, put your own folders in
+`~/.config/pdf-publisher/config.toml`:
+
+```toml
+font_paths = ["~/Fonts/Foundries.rightfontlibrary/fonts"]
+```
+
+or in the environment variable `PDF_PUBLISHER_FONT_PATHS`. Keep machine paths out of presets.
 
 ### Presets
 
@@ -96,7 +105,7 @@ The same presets as idml-publisher:
 | Preset | Format |
 |---|---|
 | `a4-report` | A4, one column, Georgia + Helvetica Neue (on every Mac) |
-| `annual-report-215-square` | 215 × 215 mm, two columns, right-aligned headings, vertical folio. Commercial fonts (Lipa Agate, Urban Grotesk); swap in your own. |
+| `annual-report-215-square` | 215 × 215 mm, two columns, right-aligned headings, vertical folio. Commercial fonts (Lipa Agate, Urban Grotesk); swap in your own. Its italic character style (`{i:}`) needs an italic of the body face, Lipa Agate Low Nar; without one installed the build stops until you map it (`--font-map`) or accept upright text (`--allow-font-fallback`). |
 
 ## What is checked, and what is not
 

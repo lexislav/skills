@@ -33,7 +33,7 @@ every output. This page lists what the PDF reads, and the few PDF-only additions
 - `@key text` – one paragraph; `key` is a key from `paragraph_styles` (or `aliases`).
   - `h1`…`h6` → real headings: PDF bookmarks, TOC entries, `H1`… tags.
   - a style with `"list": "bullet"` or `"number"` → a list; consecutive items are one list.
-  - `@img FILE | alt text` (PDF only) – a picture at column width (full width when the
+  - `@img FILE | alt text` (shared with epub-publisher) – a picture at column width (full width when the
     styles give `img` `"span": true`). FILE is relative to `text.txt`. The alt text is
     required for an accessible (PDF/UA) screen PDF.
 - Inline tags `{key:…}` – any key from `character_styles`; nested tags combine.
@@ -55,7 +55,8 @@ PDF is in `design.md` §5. In addition:
 ```jsonc
 "pdf": {
   "title": "…", "author": "…", "keywords": "…",
-  "font_paths": ["~/Fonts/Job"],                  // extra folders Typst searches
+  "font_paths": ["~/Fonts/Job"],                  // extra folders Typst searches (job-specific;
+                                                   // your own machine's folders: ~/.config/pdf-publisher/config.toml)
   "font_map": {"Urban Grotesk": "Other Family"},   // family names that differ in Typst
   "rgb": {"Accent": "#1a4f9c"},                    // screen colour of a swatch (else converted)
   "balance_last_page": true                        // balance the columns at the end of a story

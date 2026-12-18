@@ -68,13 +68,18 @@ def fonts(exe, font_paths=()):
 
 
 def check_fonts(needed, available, allow_fallback=False):
-    """needed = {(family, weight, italic): where}. A missing family is always an error;
-    a missing weight/style is an error unless allow_fallback (then a warning)."""
+    """needed = {(family, weight, italic): {"line": first use, "styles": [labels]}} (a plain
+    string is accepted as the first use). A missing family is always an error; a missing
+    weight/style is an error unless allow_fallback (then a warning). Messages name the styles."""
     errors, warnings = [], []
     lower = {k.lower(): k for k in available}
     for (fam, w, it), where in sorted(needed.items(), key=lambda x: (x[0][0], x[0][1], x[0][2])):
         real = lower.get(fam.lower())
-        label = f"{fam} {w}{' italic' if it else ''} (first used: {where})"
+        if isinstance(where, dict):
+            styles = ", ".join(where.get("styles", [])) or "?"
+            label = f"{fam} {w}{' italic' if it else ''} (asked for by {styles}; first used: {where['line']})"
+        else:
+            label = f"{fam} {w}{' italic' if it else ''} (first used: {where})"
         if real is None:
             close = [k for k in available if fam.split()[0].lower() in k.lower()][:5]
             errors.append(f"font family not found: {label}" + (f"; similar: {', '.join(close)}" if close else ""))

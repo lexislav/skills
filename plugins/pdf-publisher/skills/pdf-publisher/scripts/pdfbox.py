@@ -13,6 +13,7 @@ Only what Typst writes is supported: classic cross-reference tables, uncompresse
 headers. A file with cross-reference streams is refused with a clear message.
 """
 import re
+import struct
 import zlib
 
 WS = b" \t\r\n\f\x00"
@@ -399,14 +400,16 @@ def add_bleed_box(data, bleed_pt, icc=None, output_condition=None):
 
 
 # ------------------------------------------------------------------ inspection
-COLOR_OPS = {"k": "CMYK", "K": "CMYK", "rg": "RGB", "RG": "RGB", "g": "Gray", "G": "Gray",
-             "sc": "space", "scn": "space", "SC": "space", "SCN": "space"}
+COLOR_OPS = {"k": "CMYK", "K": "CMYK", "rg": "RGB", "RG": "RGB", "g": "Gray", "G": "Gray"}
+SPACE_OPS = {"sc", "scn", "SC", "SCN"}      # colour in the space chosen by cs / CS
+DEVICE = {"DeviceCMYK": "CMYK", "DeviceRGB": "RGB", "DeviceGray": "Gray"}
 
 
 def _content_ops(stream_bytes):
-    """Yield operator names of a content stream (strings and inline images skipped)."""
+    """Yield (operator, operands) of a content stream (strings and inline images skipped)."""
     p = Parser(stream_bytes)
     n = len(stream_bytes)
+    operands = []
     while True:
         p.skip()
         if p.i >= n:
@@ -414,7 +417,7 @@ def _content_ops(stream_bytes):
         c = stream_bytes[p.i:p.i + 1]
         try:
             if c in (b"(", b"<", b"[", b"/") or c.isdigit() or c in (b"-", b"+", b"."):
-                p.value()
+                operands.append(p.value())
                 continue
             t = p.token()
         except PdfError:
@@ -424,8 +427,52 @@ def _content_ops(stream_bytes):
         if op == "BI":                          # inline image: skip to EI
             j = stream_bytes.find(b"EI", p.i)
             p.i = n if j < 0 else j + 2
+            operands = []
             continue
-        yield op
+        yield op, operands
+        operands = []
+
+
+def icc_description(profile):
+    """The 'desc' text of an ICC profile (v2 'desc' or v4 'mluc'), or None."""
+    try:
+        count = struct.unpack_from(">I", profile, 128)[0]
+        for i in range(count):
+            sig, off, size = struct.unpack_from(">4sII", profile, 132 + 12 * i)
+            if sig != b"desc":
+                continue
+            kind = profile[off:off + 4]
+            if kind == b"desc":
+                ln = struct.unpack_from(">I", profile, off + 8)[0]
+                return profile[off + 12: off + 12 + ln].split(b"\0")[0].decode("latin-1").strip() or None
+            if kind == b"mluc":
+                ln, o = struct.unpack_from(">II", profile, off + 20)
+                return profile[off + o: off + o + ln].decode("utf-16-be").strip() or None
+    except (struct.error, UnicodeDecodeError):
+        pass
+    return None
+
+
+def describe_space(pdf, cs):
+    """A readable name for a colour space object: 'CMYK', 'ICC-based RGB (sRGB IEC61966-2.1)',
+    'Separation (Black)', 'Pattern' …"""
+    cs = pdf.get(cs)
+    if isinstance(cs, Name):
+        return DEVICE.get(str(cs), str(cs))
+    if isinstance(cs, list) and cs:
+        kind = str(cs[0])
+        if kind == "ICCBased":
+            st = pdf.get(cs[1])
+            nc = st.dict.get("N") if isinstance(st, Stream) else None
+            base = {1: "Gray", 3: "RGB", 4: "CMYK"}.get(nc, "?")
+            desc = icc_description(st.data() or b"") if isinstance(st, Stream) else None
+            return f"ICC-based {base}" + (f" ({desc})" if desc else "")
+        if kind in ("Separation", "DeviceN") and len(cs) > 1:
+            names = pdf.get(cs[1])
+            names = names if isinstance(names, list) else [names]
+            return f"{kind} ({', '.join(str(pdf.get(x)) for x in names)})"
+        return kind
+    return "?"
 
 
 def _font_name(pdf, font):
@@ -482,7 +529,7 @@ def inspect(data):
         for s in streams:
             st = pdf.get(s)
             if isinstance(st, Stream):
-                _scan_ops(st.data() or b"", info)
+                _scan_ops(st.data() or b"", info, pdf, pdf.dict_of(res.get("ColorSpace", {})) or {})
         for a in pdf.get(page.get("Annots", [])) or []:
             ad = pdf.get(a)
             if ad.get("Subtype") == "Link":
@@ -493,11 +540,26 @@ def inspect(data):
     return info
 
 
-def _scan_ops(data, info):
-    for op in _content_ops(data):
+def _scan_ops(data, info, pdf=None, spaces=None):
+    """Count colour-setting operators by colour space. Device operators (k, rg, g) count as
+    CMYK / RGB / Gray; sc/scn count under the space the last cs/CS chose, by its name."""
+    current = {"fill": "Gray", "stroke": "Gray"}           # the PDF default space
+    names = {}
+    for op, operands in _content_ops(data):
+        if op in ("cs", "CS") and operands and isinstance(operands[-1], Name):
+            n = str(operands[-1])
+            if n not in names:
+                names[n] = DEVICE.get(n) or (describe_space(pdf, spaces[Name(n)] if Name(n) in spaces
+                                                            else spaces.get(n)) if pdf and spaces else n)
+            current["fill" if op == "cs" else "stroke"] = names[n]
+            continue
         if op in COLOR_OPS:
             k = COLOR_OPS[op]
-            info["color_ops"][k] = info["color_ops"].get(k, 0) + 1
+        elif op in SPACE_OPS:
+            k = current["fill" if op in ("sc", "scn") else "stroke"]
+        else:
+            continue
+        info["color_ops"][k] = info["color_ops"].get(k, 0) + 1
 
 
 def _xobject(pdf, ref, info, seen):

@@ -52,12 +52,15 @@ choices, the target, and reporting honestly what was and was not verified.
      printer wants crop marks, CMYK, TrimBox + BleedBox;
    - `screen` – for reading and the web: RGB, links, bookmarks, PDF/UA + PDF/A.
    Both can be built from the same files.
-5. **Fonts.** The build stops when a font family or a weight/style is missing, naming it. Fonts
-   from a font manager often need `--font-path`. Never substitute silently: `--font-map` or
+5. **Fonts.** The build stops when a font family or a weight/style is missing, naming it and the
+   styles that ask for it. Fonts from a font manager often need `--font-path`; when the script
+   finds the family in a font manager's folder it prints the exact `--font-path`. If the user
+   wants it every time, it goes in `~/.config/pdf-publisher/config.toml` (`font_paths = [...]`)
+   or `PDF_PUBLISHER_FONT_PATHS`, not in the preset. Never substitute silently: `--font-map` or
    `--allow-font-fallback` only with the user's agreement, and say so in the report.
 6. **Build** and read the report: page plan per story (stories that grew), page boxes,
    standard reached (and why not a stricter one), embedded fonts (a font not asked for = a
-   glyph fell back), colour operators, image resolution, left-out paragraphs, typography
+   glyph fell back), colour spaces used, image resolution, left-out paragraphs, typography
    leftovers, Typst warnings.
 7. **Verify** (next section). Fix, rebuild, re-check.
 8. **Report** to the user: where the files are, the target and what it guarantees, the report's

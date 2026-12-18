@@ -31,6 +31,7 @@ sys.path.insert(0, str(HERE))
 
 import build_typ  # noqa: E402
 import engine  # noqa: E402
+import fontfind  # noqa: E402
 import pdfbox  # noqa: E402
 import tagged  # noqa: E402
 
@@ -73,9 +74,7 @@ def make_job(a, cfg, text, image_dir=None):
 def load(a, out):
     text = source_text(a, out)
     cfg = json.loads(styles_path(a).read_text(encoding="utf-8"))
-    ps = dict(cfg["paragraph_styles"])
-    ps.setdefault("img", {"name": "Image"})
-    stories = tagged.read(text, ps, cfg.get("aliases", {}))
+    stories = tagged.read(text, cfg["paragraph_styles"], cfg.get("aliases", {}))
     return text, cfg, stories
 
 
@@ -90,9 +89,33 @@ def cmd_typ(a):
 
 
 def font_paths(a, cfg):
+    """--font-path, then the styles' "pdf.font_paths", then this user's own folders
+    (PDF_PUBLISHER_FONT_PATHS and ~/.config/pdf-publisher/config.toml) – machine paths
+    belong there, not in a shared preset."""
     paths = list(a.font_path or [])
     paths += cfg.get("pdf", {}).get("font_paths", [])
-    return [str(Path(p).expanduser()) for p in paths]
+    paths += [p for p, _ in fontfind.user_font_paths()]
+    out = []
+    for p in paths:
+        p = str(Path(p).expanduser())
+        if p not in out:
+            out.append(p)
+    return out
+
+
+def font_path_hint(missing, home=None):
+    """Lines suggesting --font-path for missing families found in a font manager's folder."""
+    found = fontfind.locate(missing, fontfind.manager_dirs(home)) if missing else {}
+    if not found:
+        return []
+    lines = ["", "Found in a font manager's folder (not added automatically):"]
+    for fam, folder in sorted(found.items()):
+        lines.append(f'  {fam}: --font-path "{folder}"')
+    cf = fontfind.config_file()
+    lines.append(f"To use them every time, list the folders in {cf}:")
+    lines.append("  font_paths = [" + ", ".join(f'"{f}"' for f in sorted(set(found.values()))) + "]")
+    lines.append(f"(or in the environment variable {fontfind.ENV}, separated by '{os.pathsep}')")
+    return lines
 
 
 def cmd_build(a):
@@ -113,9 +136,14 @@ def cmd_build(a):
         print(engine.install_help())
         sys.exit(f"Typst {'.'.join(map(str, ver))} is too old")
     fps = font_paths(a, cfg)
-    errors, font_warn = engine.check_fonts(job.fonts_needed, engine.fonts(exe, fps), a.allow_font_fallback)
+    available = engine.fonts(exe, fps)
+    errors, font_warn = engine.check_fonts(job.fonts_needed, available, a.allow_font_fallback)
     if errors:
         print("\n".join("error: " + e for e in errors))
+        have = {k.lower() for k in available}
+        missing = sorted({f for f, _, _ in job.fonts_needed if f.lower() not in have})
+        for line in font_path_hint(missing):
+            print(line)
         print("\nFix: install the font, point to its folder with --font-path DIR (fonts from a font "
               "manager often live outside the system folders), map it with --font-map \"Family=Other\", "
               "or give the character style a \"font\" that has the variant. "
@@ -222,9 +250,12 @@ def make_report(a, job, stories, starts, total, data, std, reasons, diag, font_w
     for w in font_warn:
         L.append("  ! " + w)
     ops = info["color_ops"]
-    L += ["", "Colour operators: " + (", ".join(f"{k} {v}" for k, v in sorted(ops.items())) or "none")]
-    if a.target == "print" and (ops.get("RGB") or ops.get("Gray")):
-        L.append("  ! RGB or grey operators in a print PDF – check the source of these colours")
+    L += ["", "Colour spaces of text and vector colours (number of colour settings):"]
+    L += [f"  {k}: {v}" for k, v in sorted(ops.items())] or ["  none"]
+    other = sorted(k for k in ops if k != "CMYK")
+    if a.target == "print" and other:
+        L.append("  ! not CMYK in a print PDF: " + ", ".join(other) + " – check the source of these "
+                 "colours (a Separation is a spot colour: fine only if the printer expects it)")
     if info["xobject_spaces"]:
         L.append("  images: " + ", ".join(info["xobject_spaces"]))
     if a.target == "print":

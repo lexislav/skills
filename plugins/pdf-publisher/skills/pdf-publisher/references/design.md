@@ -75,8 +75,10 @@ the exact install commands and exits with code 3.
 
 - Every colour comes from `styles.json` `colors` (CMYK 0–100). Text without a colour is
   `cmyk(0, 0, 0, 100)`: pure K, no rich black on text.
-- The report scans every content stream of the finished PDF and lists the colour operators
-  found. In the print target any RGB or grey operator is a warning.
+- The report scans every content stream of the finished PDF and counts the colour settings of
+  text and vector shapes by colour space, named: `CMYK`, `RGB`, `Gray`, `ICC-based RGB (sRGB)`
+  (the profile's own description), `Separation (Gold)` … In the print target anything that is
+  not CMYK is a warning (Typst's screen colours are ICC-based sRGB).
 - Placed RGB images (PNG, RGB JPEG) cannot be converted without a colour-managed tool; they are
   listed as warnings. CMYK JPEGs pass through unchanged (Typst ≥ 0.14).
 - **Not guaranteed: PDF/X, output intent, preflight.** Typst has no PDF/X mode. The print PDF is
@@ -208,16 +210,28 @@ The characters come from the shared `typography.py`, exactly as in the IDML:
 - After compiling, the report lists the embedded fonts from the PDF (all subset: `ABCDEF+Name`).
   A font that was not asked for means a glyph fell back (e.g. U+202F missing in a font); it is
   a warning.
-- Fonts activated by a font manager (RightFont, Adobe Fonts) may sit outside the system
-  folders; pass `--font-path` or set `"pdf": {"font_paths": [...]}`. Licences: check that the
-  font licence allows embedding in a PDF.
+- The error names every style that asks for the missing variant, e.g. `Lipa Agate Low Nar 400
+  italic (asked for by character style {i:} in @text)`, so the fix (another font for that
+  style, `--font-map`, or `--allow-font-fallback` with the user's agreement) is clear.
+- Fonts activated by a font manager (RightFont, Adobe Fonts, FontBase) may sit outside the
+  system folders. When a family is missing, the script looks in the usual font-manager places
+  – `*.rightfontlibrary/fonts` up to three folders below the home folder, Adobe's
+  `CoreSync/plugins/livetype`, `~/FontBase` – reading the family names from the font files
+  (standard library), and prints the exact `--font-path` (the folder that holds every cut it
+  found). It never adds the folder by itself.
+- Font folders are searched in this order: `--font-path`, the styles' `"pdf": {"font_paths"}`,
+  the environment variable `PDF_PUBLISHER_FONT_PATHS` (separated by `:`, `;` on Windows), and
+  `font_paths = [...]` in `~/.config/pdf-publisher/config.toml` (`$XDG_CONFIG_HOME` if set).
+  Machine paths belong in the last two, never in a shared or public preset.
+- Licences: check that the font licence allows embedding in a PDF.
 
 ## 9. Images
 
 `@img FILE | alt text` is a paragraph with a picture at column width (or full width with a
-spanning style `img`). PDF-only for now: the shared reader does not know `@img`, so the PDF
-builder adds an `img` paragraph style before reading. To be agreed with epub-publisher (which
-has only `--cover`) before it moves into the shared text core. Width and height are
+spanning style `img`). `@img` is part of the shared tagged text: the shared reader gives it as
+an image (`tagged.IMAGE`), epub-publisher makes a `<figure>` of it and idml-publisher a
+placeholder for the designer. A preset may still define an `img` paragraph style, only to set
+`"span": true`; the line reads the same either way. Width and height are
 read from the PNG/JPEG header (standard library), so the effective resolution is known before
 compiling: print warns under 300 ppi, screen downsamples above 150 ppi. Alt text is required for
 PDF/UA.
