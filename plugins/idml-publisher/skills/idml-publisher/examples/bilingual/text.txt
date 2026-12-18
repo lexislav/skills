@@ -1,0 +1,19 @@
+# Bilingual sample (cs + de + en), fictional text. Build:
+#   python3 scripts/build_idml.py examples/bilingual/text.txt presets/a4-report/styles.json --lang cs -o /tmp/bilingual.idml
+# The document language is Czech; stories with lang= get their own rules and AppliedLanguage.
+
+=== 01 Česky | cols=1
+@h1 Příkladová krajina – výroční zpráva o obnově drobných památek
+@quote Spolek Příkladová krajina, z. s. pečuje o drobné památky v krajině. V roce 2025 jsme opravili 14 křížků, 3 kapličky a jednu studánku.
+@text Projekt jsme zahájili 1. 4. 2025 a dokončili 30. září 2025. Celkové náklady činily 1254300 Kč, z toho 15 % pokryla obec - zbytek dárci. Hlavní tesař Ing. Petr Svoboda řekl: "Takovou střechu jsme nedělali od roku 1998..."
+@text Na opravu jsme použili 120 m2 šindele a 2 t vápna. Podle § 5 zákona č. 89/2012 Sb. jsme o opravě informovali úřad v Praze 1.
+
+=== 02 Deutsch | cols=1 lang=de
+@h1 Beispiellandschaft – Jahresbericht über die Erneuerung kleiner Denkmäler
+@quote Der Verein Beispiellandschaft kümmert sich um kleine Denkmäler in der Landschaft.
+@text Das Projekt begann am 1. 4. 2025 und endete am 30. September 2025. Die Gesamtkosten betrugen 1254300 Euro, davon 15 % von der Gemeinde - den Rest trugen Spender. Der Zimmermann sagte: "So ein Dach haben wir seit 1998 nicht mehr gebaut..."
+@text Siehe Abb. 3 auf S. 12 und Tel. 0221 123456.
+
+=== 03 English | cols=1 lang=en
+@h2 A short summary in English
+@text The project started on 1 April 2025. It cost 1254300 CZK - most of it from 312 private donors. The carpenter said: "We haven't built a roof like this since 1998..." See fig. 3 on p. 12.

@@ -38,3 +38,14 @@ Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md
   - "m2 šindele": the digit in "m2" was treated as a short number.
 - Affinity reuses an already-open document with the same path, so a rebuilt file looked
   unchanged. Use a new filename for each check.
+- **Multilingual typography** (from Station0) is now the common layer. Porting it turned up
+  three things:
+  - Station0's unit list contains `s`, which glued the Czech preposition to a preceding year
+    ("2021~s~nesmírnou"). Units that are also one-letter words are now excluded.
+  - Bank accounts would have been digit-grouped. Numbers glued to `/` or `-` are now skipped.
+  - A regex mistake: `»` inside a negated character class excluded it instead of allowing it,
+    which broke the French `»~:` spacing. The unit tests caught it.
+- **InDesign names, checked against real exports on disk** (NOF 2022, Forestris, Eyedea):
+  - `Composer="HL Composer"`, without `$ID/`;
+  - `BalanceRaggedLines` is an enumeration inside `<Properties>`, not an attribute.
+- **Language names** match Affinity's IDML importer table.

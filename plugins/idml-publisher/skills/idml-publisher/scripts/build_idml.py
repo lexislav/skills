@@ -27,7 +27,7 @@ DOM = "18.0"
 NS = 'xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging"'
 HDR = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 MM = 72 / 25.4
-LSEP, ZWSP = " ", "​"
+LSEP, ZWSP = "\u2028", "\u200b"
 NOCS = "CharacterStyle/$ID/[No character style]"
 
 
@@ -60,18 +60,33 @@ class Doc:
         self.cpp = d.get("chars_per_page", 3000)
         self.tw = self.W - self.mi - self.mo
         self.colw = round((self.tw - (self.cols - 1) * self.gut) / self.cols, 3)
-        lang = lang or d.get("language", "cs")
-        pack = typography.load(lang)
-        self.lang_id = pack.indesign_language
-        self.typo = pack if pack.path else None
-        if not self.typo:
-            print(f"note: no language pack for '{lang}' – hyphenation language only, no typography rules")
+        self.lang = (lang or d.get("language", "cs")).lower()
+        self.typo_opts = cfg.get("typography", {})
+        self._packs = {}
+        self.warnings = []
+        pack = self.pack(self.lang)
+        self.lang_id = pack.indesign_language if pack else typography.load(self.lang).indesign_language
+        self.typo = pack
+        self.hyph_min = typography.load(self.lang).hyphenate_min
         self.ps = cfg["paragraph_styles"]
         self.aliases = cfg.get("aliases", {})
         self.cs = dict(cfg.get("character_styles", {}))
         self.cs.setdefault("nb", {"name": "Nezlomit", "nobreak": True})
         self.cs.setdefault("url", {"name": "Webová adresa", "no_language": True})
         self.colors = cfg.get("colors", {})
+
+    def pack(self, lang):
+        """Typography pack for a language (None = no rules); per-language options may be
+        given as "typography": {"de": {...}} next to the options for the main language."""
+        lang = (lang or self.lang).lower()
+        if lang not in self._packs:
+            opts = {k: v for k, v in self.typo_opts.items() if not isinstance(v, dict)}
+            opts.update(self.typo_opts.get(lang, {}))
+            pk = typography.load(lang, opts)
+            if not pk.active:
+                print(f"note: no typography rules for '{lang}' – hyphenation language only")
+            self._packs[lang] = pk if pk.active else None
+        return self._packs[lang]
 
     # ---- names ----
     def pself(self, key):
@@ -118,11 +133,11 @@ def parse_source(path, doc):
     return stories
 
 
-def parse_inline(text, doc):
+def parse_inline(text, doc, typo=None):
     keys = "|".join(re.escape(k) for k in doc.cs if "+" not in k)
     text = text.replace("<br>", LSEP).replace("<tab>", "\t")
-    if doc.typo:
-        text = doc.typo.normalize(text)
+    if typo:
+        text = typo.normalize(text)
     chars, flags, stack, i = [], [], [], 0
     while i < len(text):
         m = re.match(r"\{(" + keys + "):", text[i:])
@@ -145,10 +160,10 @@ def pick_cstyle(flags, doc):
     return best
 
 
-def build_runs(text, doc):
-    plain, flags = parse_inline(text, doc)
-    if doc.typo:
-        plain2, spans = doc.typo.apply(plain)
+def build_runs(text, doc, typo=None):
+    plain, flags = parse_inline(text, doc, typo)
+    if typo:
+        plain2, spans = typo.apply(plain)
         assert len(plain2) == len(plain)
         flags = list(flags)
         for a, b, kind in spans:
@@ -169,6 +184,41 @@ def build_runs(text, doc):
 
 
 # ---------------------------------------------------------------- resources
+BALANCE_KEYS = re.compile(r"^(h\d|perex|quote|vyzva|foto|caption|obalka)")
+LIST_KEYS = re.compile(r"^(odr|cis|ul|ol)")
+RUNT_GREP = r"(?<=\s)\S{1,12}\s\S{1,12}[[:punct:]]*$"   # last two short words stay together
+
+
+def eff(doc, key, prop, default=None):
+    """Effective value of a style property, following "based" up to _base."""
+    seen = set()
+    while key and key not in seen:
+        seen.add(key)
+        p = doc.ps[key]
+        if prop in p:
+            return p[prop]
+        key = p.get("based", "_base" if key != "_base" else None)
+    return default
+
+
+def wrap_settings(key, doc):
+    """Balanced text (web: text-wrap balance / pretty) as InDesign settings.
+    balance  → Balance Ragged Lines; default on for headings, lead, quotes, captions
+    no_runts → GREP style keeping the last two words together; default on for justified
+               text and lists. Both can be set per style in styles.json."""
+    if key == "_base":
+        return False, False
+    just = eff(doc, key, "just", "LeftAlign")
+    justified = "Justified" in just
+    balance = doc.ps[key].get("balance", bool(BALANCE_KEYS.match(key)) and not justified
+                              and not doc.ps[key].get("list"))
+    if balance and justified:
+        doc.warnings.append(f"@{key}: balance has no effect on a justified style – not written")
+        balance = False
+    runts = doc.ps[key].get("no_runts", justified or bool(LIST_KEYS.match(key)) or bool(doc.ps[key].get("list")))
+    return balance, runts
+
+
 def pstyle_xml(key, doc):
     p = doc.ps[key]
     name = p["name"]
@@ -179,7 +229,7 @@ def pstyle_xml(key, doc):
     if key == "_base":
         a.update({"PointSize": 10, "FontStyle": "Regular", "FillColor": "Color/Black",
                   "Justification": "LeftAlign", "Hyphenation": "true", "HyphenateCapitalizedWords": "false",
-                  "HyphenateWordsLongerThan": 6, "HyphenateAfterFirst": 3, "HyphenateBeforeLast": 3,
+                  "HyphenateWordsLongerThan": 6, "HyphenateAfterFirst": doc.hyph_min, "HyphenateBeforeLast": doc.hyph_min,
                   "HyphenateLadderLimit": 2, "HyphenationZone": 0, "HyphenateLastWord": "false",
                   "HyphenateAcrossColumns": "false", "KeepLinesTogether": "true", "KeepFirstLines": 2,
                   "KeepLastLines": 2, "KeepAllLinesTogether": "false", "KeepWithNext": 0,
@@ -221,6 +271,17 @@ def pstyle_xml(key, doc):
         props.append('<BulletsTextAfter type="string">^t</BulletsTextAfter>')
     if p.get("list") == "number":
         props.append('<AppliedNumberingList type="object">NumberingList/$ID/[Default]</AppliedNumberingList>')
+    balance, runts = wrap_settings(key, doc)
+    if key != "_base":
+        props.append('<BalanceRaggedLines type="enumeration">%s</BalanceRaggedLines>'
+                     % ("FullyBalanced" if balance else "NoBalancing"))
+        if runts:
+            props.append('<AllGREPStyles type="list"><ListItem type="record">'
+                         f'<AppliedCharacterStyle type="object">{q(doc.cself("nb"))}</AppliedCharacterStyle>'
+                         f'<GrepExpression type="string">{escape(RUNT_GREP)}</GrepExpression>'
+                         '</ListItem></AllGREPStyles>')
+        else:
+            props.append('<AllGREPStyles type="list"/>')
     if "tabs" in p:
         items = "".join(
             '<ListItem type="record"><Alignment type="enumeration">%s</Alignment>'
@@ -322,10 +383,14 @@ def preferences_xml(doc, npages):
 
 
 # ---------------------------------------------------------------- stories / spreads
-def story_xml(sid, paras, doc, inline=None):
+def story_xml(sid, paras, doc, inline=None, lang=None):
     body = []
+    typo = doc.pack(lang)
+    lang_attr = ""
+    if lang and lang.lower() != doc.lang:
+        lang_attr = f' AppliedLanguage="{q(typography.load(lang).indesign_language)}"'
     for idx, (key, text, _n) in enumerate(paras):
-        runs = inline if inline is not None else build_runs(text, doc)
+        runs = inline if inline is not None else build_runs(text, doc, typo)
         if doc.ps[key].get("lead_tab"):
             runs.insert(0, [None, "\t"])
         csr = []
@@ -334,7 +399,7 @@ def story_xml(sid, paras, doc, inline=None):
             content = t.replace("\x00PAGE\x00", "\x00")
             content = escape(content).replace("\x00", "<?ACE 18?>")
             csr.append(f'<CharacterStyleRange AppliedCharacterStyle="{q(doc.cself(cs))}"><Content>{content}</Content>{br}</CharacterStyleRange>')
-        body.append(f'<ParagraphStyleRange AppliedParagraphStyle="{q(doc.pself(key))}">{"".join(csr)}</ParagraphStyleRange>')
+        body.append(f'<ParagraphStyleRange AppliedParagraphStyle="{q(doc.pself(key))}"{lang_attr}>{"".join(csr)}</ParagraphStyleRange>')
     return (HDR + f'<idPkg:Story {NS} DOMVersion="{DOM}">'
             f'<Story Self="{sid}" AppliedTOCStyle="n" TrackChanges="false" StoryTitle="$ID/" AppliedNamedGrid="n">'
             '<StoryPreference OpticalMarginAlignment="true" OpticalMarginSize="10" FrameType="TextFrameType" '
@@ -378,7 +443,7 @@ def master_xml(doc, files):
         key = f.get("style")
         tmpl = f.get("template", "#").replace("#", "\x00PAGE\x00")
         runs = []
-        plain, flags = parse_inline(tmpl, doc)
+        plain, flags = parse_inline(tmpl, doc, doc.typo)
         for ch, fl in zip(plain, flags):
             cs = pick_cstyle(fl, doc)
             if runs and runs[-1][0] == cs:
@@ -425,7 +490,7 @@ def build(text_path, cfg_path, out_path, lang=None):
     npages = len(plan)
     files = {}
     for sid, st in zip(sids, stories):
-        files[f"Stories/Story_{sid}.xml"] = story_xml(sid, st["paras"], doc)
+        files[f"Stories/Story_{sid}.xml"] = story_xml(sid, st["paras"], doc, lang=st["opts"].get("lang"))
     folio_stories = master_xml(doc, files)
 
     frames = {}
@@ -509,13 +574,20 @@ def build(text_path, cfg_path, out_path, lang=None):
 
     lines = [f"Pages: {npages}, stories: {len(stories)}", ""]
     lines += [f"  p. {p + 1:2d}: {stories[s]['name']}" for p, s in enumerate(plan)]
+    langs = sorted({st["opts"].get("lang", doc.lang).lower() for st in stories})
+    lines += ["", "Languages: " + ", ".join(
+        f"{lg} ({typography.load(lg).indesign_language}{'' if doc.pack(lg) else ', no typography rules'})" for lg in langs)]
+    if doc.warnings:
+        lines += ["", "Style warnings:"] + [f"  {w}" for w in doc.warnings]
     lines += ["", "Typography leftovers:"]
     notes = []
-    if doc.typo:
-        for st in stories:
-            for key, text, n in st["paras"]:
-                plain = "".join(t for _, t in build_runs(text, doc))
-                notes += [f"  line {n}: {x}" for x in doc.typo.leftovers(plain)]
+    for st in stories:
+        typo = doc.pack(st["opts"].get("lang"))
+        if not typo:
+            continue
+        for key, text, n in st["paras"]:
+            plain = "".join(t for _, t in build_runs(text, doc, typo))
+            notes += [f"  line {n}: {x}" for x in typo.leftovers(plain)]
     lines += notes or ["  none"]
     report = out_path.with_name(out_path.stem + "_report.txt")
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")

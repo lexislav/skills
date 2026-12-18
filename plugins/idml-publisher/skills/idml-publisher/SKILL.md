@@ -1,6 +1,6 @@
 ---
 name: idml-publisher
-description: Turn source documents (PDF, DOCX, Markdown, plain text) into an InDesign/Affinity IDML file – rejoin broken paragraphs, give the text a clean structure, apply paragraph and character styles, apply the language's typesetting rules with hidden characters (no-break spaces after one-letter prepositions, numbers with units and currency, dates, titles, legal forms, URLs…) and generate the IDML with page format, master page and threaded text frames. Language rules live in editable rule packs (Czech included) with examples that run as tests. Use when the user wants a document prepared for typesetting, an IDML/InDesign/Affinity file built from source text, styles applied to text, typography rules for a language added or changed, or text cleaned up "for the designer / for layout / pro sazbu".
+description: Turn source documents (PDF, DOCX, Markdown, plain text) into an InDesign/Affinity IDML file – rejoin broken paragraphs, give the text a clean structure, apply paragraph and character styles, apply multilingual typography with hidden characters (language quotes, dashes, no-break spaces after one-letter words, numbers with units and currency, dates, digit groups, French spacing; detailed Czech rules for titles, legal forms, phones, URLs; 17 languages incl. cs sk pl de fr en es it pt nl hu ru uk sv da fi; per-story language for bilingual documents), set balanced headings and no runts as InDesign paragraph settings, and generate the IDML with page format, master page and threaded text frames. Language rules are editable rule files with examples that run as tests. Use when the user wants a document prepared for typesetting, an IDML/InDesign/Affinity file built from source text, styles applied to text, typography rules for a language added or changed, or text cleaned up "for the designer / for layout / pro sazbu".
 ---
 
 # IDML publisher
@@ -48,9 +48,14 @@ extraction also needs PyMuPDF.
    `references/tagged-text.md`).
    - Use style names in the user's language.
    - Every visual property belongs in a style; no local overrides.
-6. **Language.** Set `document.language`, or pass `--lang`. If `languages/<code>/rules.toml`
-   exists, its rules are applied. If not, only the InDesign hyphenation language is set; say
-   so to the user and offer to start a pack (see "Language packs" below).
+6. **Language.**
+   - Set `document.language`, or pass `--lang`. The 17 languages in
+     `languages/languages.toml` get the common rules; `languages/<code>/rules.toml` adds extras
+     (Czech).
+   - For a story in another language, write `=== Name | lang=de`.
+   - Tune the rules with `"typography": {…}` in styles.json (`references/typography.md`).
+   - A language outside the table gets only the hyphenation language. Say so, and offer to
+     add it.
 7. **Build**: `build_idml.py text.txt styles.json -o OUT.idml [--lang cs]`. Read the report
    (page plan and typography leftovers). To see where no-break spaces landed:
    `python3 scripts/typography.py cs "some text"` (`~` = no-break space, `^` = fixed no-break space).
@@ -74,14 +79,18 @@ extraction also needs PyMuPDF.
 - **InDesign** is the real target. It is usually not installed where the skill runs, so tell the
   user what was checked only in Affinity.
 
-## Language packs
+## Language rules
 
-The rules for each language are in `languages/<code>/rules.toml`. Each rule has a description,
-a regex, and examples (input → expected output). The examples are the tests:
+- **Common rules:** a row per language in `languages/languages.toml` (quotes, one-letter words,
+  dash, digit groups, number abbreviations, InDesign language).
+- **Extras:** `languages/<code>/rules.toml`. Each rule has a description, a regex, and
+  examples (input → expected output); the examples are the tests.
+
+All tests:
 
 ```
-python3 "$SKILL_DIR/scripts/test_languages.py"        # all packs
-python3 "$SKILL_DIR/scripts/test_languages.py" cs     # one pack
+cd "$SKILL_DIR" && python3 -m unittest discover -s tests    # common layer, Station0 cases, all packs, builds
+python3 "$SKILL_DIR/scripts/test_languages.py" cs           # one pack's examples, readable output
 ```
 
 When the user gives you typesetting rules for a language, whether new or a correction:
@@ -92,8 +101,9 @@ When the user gives you typesetting rules for a language, whether new or a corre
    edit the old example unless the user says the old behaviour was wrong.
 3. Show the user the rule, its examples and the test result.
 
-Format, notation and how to start a new language: `references/language-packs.md`. A blank pack
-to copy is in `languages/_template/`.
+What the rules do and what to check by eye per language: `references/typography.md`. The rule
+file format and how to start a new language: `references/language-packs.md`. A blank pack to
+copy is in `languages/_template/`.
 
 ## Rules of thumb (learned on real jobs)
 
@@ -106,6 +116,10 @@ to copy is in `languages/_template/`.
 - **Overset is expected.** Pages per story are estimated, and Smart Text Reflow is on.
 - **Keep options belong in styles.** Headings keep with next; a project's name and details stay
   together; widows and orphans are 2/2.
+- **Balanced text is written into the styles.** Headings, lead, quotes and captions get
+  Balance Ragged Lines; justified text and lists get a no-runt GREP style; everything uses
+  the Paragraph Composer. Override per style with `balance` / `no_runts`. Affinity may ignore
+  balance and GREP styles, so check them in InDesign.
 
 More in `references/idml-notes.md` (IDML format details) and `references/lessons.md`
 (experience from real jobs). Read lessons.md, and add to it after each job.

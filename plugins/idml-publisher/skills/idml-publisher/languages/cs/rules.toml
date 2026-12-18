@@ -1,4 +1,6 @@
 # Czech typography – ČSN 01 6910 and common Czech typesetting practice.
+# These are the Czech EXTRAS. The common rules (quotes, ellipsis, dashes, one-letter words,
+# number + unit, ordinals, digit grouping…) come from languages/languages.toml [cs].
 #
 # Notation in examples:  ~ = no-break space (U+00A0)   ^ = fixed no-break space (U+202F)
 # Every example is a test: run  python3 scripts/test_languages.py cs
@@ -21,32 +23,11 @@ UNITS = "Kč|€|EUR|CZK|USD|%|‰|°C|kg|g|t|km|m|m2|m²|cm|mm|ha|l|ml|tis\\.|m
 # Length-changing clean-ups, run before inline markup is parsed.
 
 [[normalize]]
-id = "ellipsis"
-description = "Three dots become an ellipsis character."
-pattern = '\.\.\.'
-replace = "…"
-examples = [["a tak dále...", "a tak dále…"]]
-
-[[normalize]]
-id = "quotes"
-description = "Straight double quotes become Czech „low-high“ quotes."
-pattern = '"([^"]*)"'
-replace = "„\\1“"
-examples = [['řekl "ano" a odešel', "řekl „ano“ a odešel"]]
-
-[[normalize]]
 id = "quotes-english-close"
 description = "English closing quote ” used after Czech „ becomes “."
 pattern = '(„[^”“]*)”'
 replace = "\\1“"
 examples = [["„ano”", "„ano“"]]
-
-[[normalize]]
-id = "en-dash"
-description = "A hyphen with spaces around it is a dash: en dash."
-pattern = '(?<=\S) - (?=\S)'
-replace = " – "
-examples = [["nadace - fond", "nadace – fond"]]
 
 [[normalize]]
 id = "number-range"
@@ -272,27 +253,9 @@ examples = [
 # Reported in the build report as places the rules probably missed.
 
 [[check]]
-id = "one-letter-left"
-message = "one-letter word followed by a plain space"
-pattern = '(?:^|\s)[KkSsVvZzOoUuAaIi] '
-examples = ["jde v pondělí"]
-counter = ["jde v~pondělí"]
-
-[[check]]
 id = "number-space-number"
 message = "number with a plain space"
 pattern = '\d \d'
 examples = ["12 345"]
 counter = ["12^345"]
 
-[[check]]
-id = "double-space"
-message = "double space"
-pattern = '\S {2,}\S'
-examples = ["a  b"]
-
-[[check]]
-id = "straight-quote"
-message = "straight quote"
-pattern = '"'
-examples = ['řekl "ano"']

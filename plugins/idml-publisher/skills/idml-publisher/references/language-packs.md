@@ -1,11 +1,15 @@
-# Language packs
+# Language packs (extras)
 
-The typesetting rules for one language live in `languages/<code>/rules.toml`. Use an ISO 639-1
+Every language in `languages/languages.toml` gets the common rules described in
+`typography.md`. On top of those, the extra rules for one language live in
+`languages/<code>/rules.toml`. Use an ISO 639-1
 code (`cs`, `sk`, `pl`, `de`, `en`). The engine is `scripts/typography.py`; the tests are run by
 `scripts/test_languages.py`.
 
 ## How the rules run
 
+0. The common rules run first: they normalise quotes, dashes and numbers, then add the common
+   no-break spaces. The extras run after them, and an extra rule can override a common one.
 1. **`[[normalize]]`** runs on the paragraph text before inline tags are parsed. It can change
    the length of the text: quotes, dashes, ellipsis.
 2. **`[[rule]]`** replaces plain spaces with no-break spaces. All rules match against the
@@ -62,4 +66,6 @@ rule cannot quietly change the result of an old example.
    - `$ID/English: USA`, `$ID/English: UK`, `$ID/German: 2006 Reform`,
    - `$ID/[No Language]`.
 3. Put the user's rules in, run the tests, then build a sample.
-4. Add the code to the table in the repository README.
+4. If the language is not in `languages/languages.toml`, add a row there too (quotes, words,
+   dash, group, abbr, and an InDesign name checked against a real export).
+5. Add the code to the table in the repository README.
