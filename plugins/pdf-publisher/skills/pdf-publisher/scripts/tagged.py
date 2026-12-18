@@ -3,6 +3,7 @@ Tagged text – the common format between the extractor and every output (IDML, 
 
   is_tagged(path)                          -> True for reviewed tagged text (@style lines)
   read(path, paragraph_styles, aliases)    -> [{"name", "opts", "paras": [(key, text, line)]}]
+                                              an image line "@img path | alt" gives (IMAGE, "path | alt", line)
   char_flags(text, char_styles, typo)      -> (plain, [frozenset of character-style keys per char])
   runs(text, char_styles, typo)            -> [(frozenset(keys), text)]  consecutive chars merged
   effective(paragraph_styles, key, prop)   -> value following "based" up to _base
@@ -16,7 +17,8 @@ import re
 import sys
 from pathlib import Path
 
-LSEP = " "                     # <br> – forced line break
+LSEP = "\u2028"                     # <br> – forced line break
+IMAGE = "img"                       # @img path | alt text – an image, not a paragraph style
 BALANCE_KEYS = re.compile(r"^(h\d|perex|quote|vyzva|foto|caption|obalka)")
 LIST_KEYS = re.compile(r"^(odr|cis|ul|ol)")
 
@@ -48,6 +50,9 @@ def read(path, paragraph_styles, aliases=None):
         if not m or cur is None:
             sys.exit(f"line {n}: unknown format: {line!r}")
         key = aliases.get(m.group(1), m.group(1))
+        if key == IMAGE and IMAGE not in paragraph_styles:
+            cur["paras"].append((IMAGE, m.group(2).strip(), n))
+            continue
         if key not in paragraph_styles and key.endswith("k") and key[:-1] in paragraph_styles:
             key = key[:-1]                    # e.g. odrk → odr when the preset has no "last item" style
         if key not in paragraph_styles:

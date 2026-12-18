@@ -26,6 +26,8 @@ class Reader(unittest.TestCase):
             self.assertEqual(st[0]["name"], "01 One")
             self.assertEqual(st[0]["opts"], {"cols": "2", "lang": "de"})
             self.assertEqual([k for k, _, _ in st[0]["paras"]], ["h1", "text", "odr"])
+            p.write_text("=== A\n@img pics/a.jpg | A chapel\n@text x\n", encoding="utf-8")
+            self.assertEqual(tagged.read(p, PS)[0]["paras"][0], (tagged.IMAGE, "pics/a.jpg | A chapel", 2))
             p.write_text("plain prose\n", encoding="utf-8")
             self.assertFalse(tagged.is_tagged(p))
 
@@ -33,7 +35,7 @@ class Reader(unittest.TestCase):
         r = tagged.runs('Ano {b:{i:"x"}} v Praze<br>end', CS, typography.load("cs"))
         self.assertEqual(r[0], (frozenset(), "Ano "))
         self.assertEqual(r[1], (frozenset({"b", "i"}), "„x“"))
-        self.assertIn("v Praze end", "".join(t for _, t in r))
+        self.assertIn("v\u00a0Praze\u2028end", "".join(t for _, t in r))
 
     def test_unclosed_tag(self):
         with self.assertRaises(ValueError):
