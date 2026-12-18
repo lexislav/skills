@@ -121,6 +121,22 @@ class Czech(unittest.TestCase):
                          "IČO 006~76~187, tel. +420~776~575~114")
 
 
+class TomlFallback(unittest.TestCase):
+    def test_mini_toml_matches_tomllib(self):
+        import mini_toml
+        files = sorted((Path(T.ROOT)).glob("**/*.toml"))
+        self.assertTrue(files)
+        try:
+            import tomllib
+        except ModuleNotFoundError:          # Python < 3.11: at least it must parse
+            for f in files:
+                mini_toml.loads(f.read_text(encoding="utf-8"))
+            return
+        for f in files:
+            t = f.read_text(encoding="utf-8")
+            self.assertEqual(mini_toml.loads(t), tomllib.loads(t), f.name)
+
+
 class AllPacks(unittest.TestCase):
     def test_examples(self):
         for code in T.available():

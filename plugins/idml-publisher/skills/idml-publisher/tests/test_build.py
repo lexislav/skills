@@ -71,6 +71,18 @@ class Build(unittest.TestCase):
             self.assertIn("GrepExpression", body)
             self.assertIn('Composer="HL Composer"', styles)
 
+    def test_single_command_from_markdown(self):
+        cli = SKILL / "scripts" / "idml_publisher.py"
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "md.idml"
+            r = subprocess.run([sys.executable, str(cli), "build", str(SKILL / "examples/sample-report/source.md"),
+                                "--lang", "cs", "--map", "perex=quote", "-o", str(out)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertTrue(out.exists())
+            self.assertTrue((Path(d) / "md.draft.txt").exists())
+            r = subprocess.run([sys.executable, str(cli), "typo", "fr", "Oui!"], capture_output=True, text=True)
+            self.assertEqual(r.stdout.splitlines()[0], "Oui^!")
+
 
 if __name__ == "__main__":
     unittest.main()

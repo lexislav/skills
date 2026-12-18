@@ -18,9 +18,15 @@ Two layers per language:
 
 Example notation: ~ = no-break space U+00A0 (InDesign ~S), ^ = fixed no-break space U+202F (~s).
 """
+from __future__ import annotations
+
 import re
 import sys
-import tomllib
+
+try:
+    import tomllib                       # Python 3.11+
+except ModuleNotFoundError:              # older Python (e.g. macOS /usr/bin/python3 3.9)
+    import mini_toml as tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
 

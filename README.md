@@ -1,17 +1,20 @@
 # Claude skills
 
-Skills for [Claude Code](https://claude.com/claude-code), built from real design and publishing
-work. Each skill is a plugin, and the repository itself is a plugin marketplace, so a single
-command installs it and updates come with `git push`.
+Agent skills for design and publishing work, built on real jobs. They follow the open
+[Agent Skills](https://agentskills.io) format (a folder with a `SKILL.md`), so they work in any
+agent that reads skills: Claude Code, OpenAI Codex, GitHub Copilot, Cursor, Gemini CLI and
+others. They are developed and tested mainly in [Claude Code](https://claude.com/claude-code),
+where the repository is also a plugin marketplace: one command installs it, and updates come
+with `git push`.
 
 > **Status:** early. The skills are used on real jobs and improved after each one. What was
 > learned is written down in each skill's `references/lessons.md`.
 
 ## What is a skill?
 
-A skill is a folder of instructions, scripts and reference notes. Claude reads it when a task
-matches the skill's description. The skill doesn't change what Claude can do in principle, but
-it makes Claude do a recurring job *your* way, every time:
+A skill is a folder of instructions, scripts and reference notes. The agent reads it when a task
+matches the skill's description. The skill doesn't change what the agent can do in principle, but
+it makes the agent do a recurring job *your* way, every time:
 
 - the same steps,
 - the same checks,
@@ -28,7 +31,7 @@ More will follow (planned: EPUB and print-PDF publishers that share the text-pre
 
 ## Install
 
-In Claude Code:
+### Claude Code (recommended)
 
 ```
 /plugin marketplace add lexislav/claude-skills
@@ -47,11 +50,43 @@ Claude picks the skill by itself. You don't need to name it.
 /plugin marketplace update lexislav
 ```
 
-**Without the plugin system**, copy a skill folder by hand:
+### Other agents
 
+Clone the repository once, then link the skill folder into your agent's skills folder:
+
+```bash
+git clone https://github.com/lexislav/claude-skills.git ~/claude-skills
+ln -s ~/claude-skills/plugins/idml-publisher/skills/idml-publisher ~/.codex/skills/idml-publisher
 ```
-cp -r plugins/idml-publisher/skills/idml-publisher ~/.claude/skills/
-```
+
+`git pull` in `~/claude-skills` then updates every agent that links to it.
+
+Each agent looks for skills in its own folder, and the paths change between versions, so check
+your agent's documentation:
+
+| Agent | User-level folder | Project-level folder |
+|---|---|---|
+| Claude Code (without the plugin) | `~/.claude/skills/` | `.claude/skills/` |
+| OpenAI Codex | `~/.codex/skills/` | `.agents/skills/` |
+| GitHub Copilot (VS Code) | `~/.copilot/skills/` | `.github/skills/` |
+| Cursor | `~/.cursor/skills/` | `.cursor/skills/` |
+| Gemini CLI | `~/.gemini/skills/` | `.gemini/skills/` |
+
+Agents with no skills support can still use the scripts. Point the agent at `SKILL.md` and
+ask it to follow that file, or run the command yourself (see the skill's README).
+
+### What works where
+
+The instructions and scripts run in any agent that can run a shell command, with plain
+Python 3.9+ (the version built into macOS is enough). Everything that decides the output (typography, styles, the IDML itself) is
+done by the scripts, not by the model, so the result does not depend on the agent.
+Optional extras depend on the environment:
+
+| | Claude Code | other agents |
+|---|---|---|
+| Building the IDML, typography, tests | ✔ | ✔ |
+| Install and update as a plugin | ✔ | by hand (`git pull`) |
+| Visual check of the result in Affinity | ✔ with the Affinity connector | only with a similar connector; otherwise the user checks |
 
 ## Repository layout
 
@@ -73,11 +108,19 @@ plugins/
    - `.claude-plugin/plugin.json` (name, version, description),
    - `README.md`,
    - `skills/<name>/SKILL.md`.
-2. Write a *specific* `description` in the SKILL.md front matter. Claude decides from it alone
+2. Write a *specific* `description` in the SKILL.md front matter. The agent decides from it alone
    whether to load the skill: say what the skill does and the phrases a user would use.
 3. Add the plugin to `.claude-plugin/marketplace.json`.
 4. Add tests if the skill has scripts, plus a step in `.github/workflows/test.yml`.
 5. Check the manifests: `claude plugin validate .` and `claude plugin validate plugins/<name>`.
+
+Keep skills agent-neutral:
+
+- **Format:** only `name` and `description` in the front matter. The description must be
+  1024 characters or fewer.
+- **Logic in scripts with tests,** not in the instructions.
+- **No tool names in `SKILL.md`.** Describe what to do ("if you can render the page…"), and
+  make tool-specific steps optional.
 
 ### Improving a skill
 

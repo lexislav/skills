@@ -49,3 +49,13 @@ Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md
   - `Composer="HL Composer"`, without `$ID/`;
   - `BalanceRaggedLines` is an enumeration inside `<Properties>`, not an attribute.
 - **Language names** match Affinity's IDML importer table.
+
+## 2026-12 – agent-neutral (0.3)
+
+- The skill runs in any agent that reads SKILL.md folders. Everything goes through one
+  command, `scripts/idml_publisher.py`.
+- **Python version.** A bare environment (as another agent might start it) runs macOS's
+  `/usr/bin/python3`, which is 3.9 and has no `tomllib`. `scripts/mini_toml.py` is the fallback;
+  a test checks it reads every language file exactly like `tomllib`. CI runs 3.9 and 3.12.
+- **Portability check.** Copy the skill folder somewhere else, then run
+  `env -i PATH=/usr/bin:/bin /usr/bin/python3 -I scripts/idml_publisher.py test`.

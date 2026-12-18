@@ -1,6 +1,6 @@
 ---
 name: idml-publisher
-description: Turn source documents (PDF, DOCX, Markdown, plain text) into an InDesign/Affinity IDML file – rejoin broken paragraphs, give the text a clean structure, apply paragraph and character styles, apply multilingual typography with hidden characters (language quotes, dashes, no-break spaces after one-letter words, numbers with units and currency, dates, digit groups, French spacing; detailed Czech rules for titles, legal forms, phones, URLs; 17 languages incl. cs sk pl de fr en es it pt nl hu ru uk sv da fi; per-story language for bilingual documents), set balanced headings and no runts as InDesign paragraph settings, and generate the IDML with page format, master page and threaded text frames. Language rules are editable rule files with examples that run as tests. Use when the user wants a document prepared for typesetting, an IDML/InDesign/Affinity file built from source text, styles applied to text, typography rules for a language added or changed, or text cleaned up "for the designer / for layout / pro sazbu".
+description: Turn PDF, DOCX, Markdown or plain text into an IDML file for InDesign or Affinity – clean paragraphs, real paragraph and character styles, page layout with master page and threaded frames, and typography for the language done with hidden characters (quotes, dashes, no-break spaces, numbers with units, dates; 17 languages, detailed Czech rules; bilingual documents). Use when a document must be prepared for typesetting or layout ("pro sazbu", "for the designer"), an IDML/InDesign/Affinity file is wanted from source text, styles should be applied to text, or typography rules for a language are added or changed.
 ---
 
 # IDML publisher
@@ -15,9 +15,21 @@ reference layout / preset ─(you study)─▶ styles.json ───────
 languages/<code>/rules.toml ────────────────────────────────────────────────┘
 ```
 
-`SKILL_DIR` below = the folder of this file. Run scripts by full path, e.g.
-`python3 "$SKILL_DIR/scripts/build_idml.py" …`. Python 3.11+ (uses `tomllib`); PDF
-extraction also needs PyMuPDF.
+`SKILL_DIR` below = the folder that contains this file. Everything runs through one command
+(Python 3.9+, standard library only; PDF sources also need `pymupdf`):
+
+```
+python3 "$SKILL_DIR/scripts/idml_publisher.py" build SOURCE --preset a4-report --lang cs -o OUT.idml
+python3 "$SKILL_DIR/scripts/idml_publisher.py" extract SOURCE -o draft.txt
+python3 "$SKILL_DIR/scripts/idml_publisher.py" typo cs "text to try"
+python3 "$SKILL_DIR/scripts/idml_publisher.py" test
+python3 "$SKILL_DIR/scripts/idml_publisher.py" presets | languages
+```
+
+`build` accepts reviewed tagged text, or a raw source for a quick draft. For a real job,
+extract first, review the draft (steps 3–4), then build from it. The scripts do the
+typography and the IDML; your part is the judgment: structure, style choices, design,
+and reporting changes.
 
 ## Workflow
 
@@ -27,15 +39,17 @@ extraction also needs PyMuPDF.
      `references/analyse-reference.md`.
    - Without one, start from the closest preset in `presets/` and ask for the fonts and format.
      Don't invent a design the user didn't ask for.
-2. **Fonts.** Check the fonts are installed (`system_profiler SPFontsDataType`, or `fc-list`).
+2. **Fonts.** Check the fonts are installed (macOS `system_profiler SPFontsDataType`, Linux
+   `fc-list`). If you can't check, ask the user.
    Write family and style names exactly as the OS reports them; InDesign matches on those.
-3. **Extract**: `extract.py SOURCE -o draft.txt` (`--pages 1-28` for PDF; `--map perex=quote`
+3. **Extract**: `idml_publisher.py extract SOURCE -o draft.txt` (`--pages 1-28` for PDF; `--map perex=quote`
    to rename style keys).
    - PDF: lines broken by the PDF are rejoined.
    - DOCX: Word heading styles become h1–h3.
    - Markdown: headings, lists, quotes and emphasis are mapped, and every `# ` starts a story.
    - Plain text: blank lines separate paragraphs.
-   - PDF needs PyMuPDF. Make a venv in the scratchpad: `python3 -m venv venv && venv/bin/pip install pymupdf`.
+   - PDF needs PyMuPDF. If it is missing, make a virtual environment in a temporary folder:
+     `python3 -m venv venv && venv/bin/pip install pymupdf`, and run the command with `venv/bin/python3`.
    - Scanned pages have no text. Mark them as placeholders for the designer.
 4. **Write `text.txt`** from the draft (syntax: `references/tagged-text.md`).
    - Make one `=== Story` per chapter.
@@ -56,9 +70,10 @@ extraction also needs PyMuPDF.
    - Tune the rules with `"typography": {…}` in styles.json (`references/typography.md`).
    - A language outside the table gets only the hyphenation language. Say so, and offer to
      add it.
-7. **Build**: `build_idml.py text.txt styles.json -o OUT.idml [--lang cs]`. Read the report
-   (page plan and typography leftovers). To see where no-break spaces landed:
-   `python3 scripts/typography.py cs "some text"` (`~` = no-break space, `^` = fixed no-break space).
+7. **Build**: `idml_publisher.py build text.txt --styles styles.json -o OUT.idml [--lang cs]`.
+   Read the report (page plan, languages, style warnings, typography leftovers). To see where
+   no-break spaces land: `idml_publisher.py typo cs "some text"` (`~` = no-break space,
+   `^` = fixed no-break space).
 8. **Verify** (next section). Fix, rebuild, re-check.
 9. **Report** to the user:
    - where the files are,
@@ -70,14 +85,21 @@ extraction also needs PyMuPDF.
 
 ## Verification
 
-- **XML:** check every part of the zip parses (`xml.dom.minidom`).
-- **Affinity** (if installed):
-  - Open the file with `open -a Affinity OUT.idml`. `Document.load` from a script is not permitted.
-  - Then use the Affinity MCP tools: `execute_script` for `Document.current.sessionUuid`, then `render_spread`.
-  - **Give every rebuild a new filename.** Affinity reuses an already-open document with the same path, so you would look at a stale render.
-  - Affinity ignores *span columns*. A heading that spans columns in InDesign sits in one column there; the file is not wrong.
-- **InDesign** is the real target. It is usually not installed where the skill runs, so tell the
-  user what was checked only in Affinity.
+Use whatever your environment offers, and tell the user what was checked and what was not.
+
+- **Always:** `idml_publisher.py test` passes, and the build report has no unexpected leftovers.
+  The tests also check that every XML part of a built IDML parses.
+- **If you can render the layout** (an Affinity or InDesign connection, or a screenshot tool),
+  look at the cover, a dense text spread, lists, tables of contents and the imprint.
+  - Affinity: open the file in the app (on macOS `open -a Affinity OUT.idml`). If you have its
+    scripting tools, get the current document and render its spreads; loading a document from
+    a script is not permitted.
+  - **Give every rebuild a new filename.** Affinity reuses an already-open document with the
+    same path, so you would look at a stale render.
+  - Affinity ignores *span columns*, and may ignore Balance Ragged Lines and GREP styles. The
+    file is not wrong.
+- **If you cannot render anything**, say so. The user checks the file in InDesign.
+- **InDesign is the real target.** Say what was checked only in Affinity, or not visually at all.
 
 ## Language rules
 
@@ -89,8 +111,8 @@ extraction also needs PyMuPDF.
 All tests:
 
 ```
-cd "$SKILL_DIR" && python3 -m unittest discover -s tests    # common layer, Station0 cases, all packs, builds
-python3 "$SKILL_DIR/scripts/test_languages.py" cs           # one pack's examples, readable output
+python3 "$SKILL_DIR/scripts/idml_publisher.py" test       # common layer, Station0 cases, all packs, builds
+python3 "$SKILL_DIR/scripts/idml_publisher.py" test cs    # one pack's examples, readable output
 ```
 
 When the user gives you typesetting rules for a language, whether new or a correction:

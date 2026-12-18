@@ -7,7 +7,7 @@ real paragraph styles and correct hidden characters, not from a pasted mess.
 ```
 report.pdf / .docx / .md / .txt          previous edition, template or preset
             │                                          │
-       extract.py                              you + Claude study it
+       extract.py                              you + the agent study it
             ▼                                          ▼
       draft.txt ── review ──▶ text.txt          styles.json
                                   └──────┬───────────┘
@@ -78,7 +78,7 @@ Details and what to check by eye per language are in
 
 ## How to use it
 
-Ask Claude Code in plain words:
+Ask your agent in plain words (Claude Code, Codex, Copilot, Cursor…):
 
 > Here is `VZ 2025.pdf`. Make an IDML in the same format as last year's report in
 > `archive/2024.pdf`, with Czech typography.
@@ -87,7 +87,7 @@ Ask Claude Code in plain words:
 
 > Add a Slovak rule: the space after "č." before a number must not break. Examples: …
 
-Claude follows the workflow in [SKILL.md](skills/idml-publisher/SKILL.md):
+The agent follows the workflow in [SKILL.md](skills/idml-publisher/SKILL.md):
 
 1. measures the reference layout, or picks a preset;
 2. checks that the fonts are installed;
@@ -97,14 +97,21 @@ Claude follows the workflow in [SKILL.md](skills/idml-publisher/SKILL.md):
 6. checks the result in Affinity, if it is installed;
 7. reports every change it made to the text.
 
-### Running the scripts yourself
+### Running it without an agent
+
+The whole pipeline is a single command. It works on its own, or under any agent:
 
 ```bash
 cd plugins/idml-publisher/skills/idml-publisher
-python3 scripts/extract.py source.md -o draft.txt          # .pdf needs: pip install pymupdf
-python3 scripts/build_idml.py draft.txt presets/a4-report/styles.json --lang cs -o out.idml
-python3 scripts/typography.py cs 'Řekl "ahoj" a v Praze koupil 5 kg za 100 Kč.'
+python3 scripts/idml_publisher.py build source.docx --preset a4-report --lang cs -o out.idml   # quick draft
+python3 scripts/idml_publisher.py extract source.pdf -o draft.txt      # .pdf needs: pip install pymupdf
+python3 scripts/idml_publisher.py build draft.txt --styles my-styles.json -o out.idml          # after review
+python3 scripts/idml_publisher.py typo cs 'Řekl "ahoj" a v Praze koupil 5 kg za 100 Kč.'
+python3 scripts/idml_publisher.py presets        # also: languages, test
 ```
+
+A raw source builds straight away, as a draft. For a real job, extract it, review the tags in
+the draft, then build from the draft.
 
 The last command prints the result with visible marks:
 
@@ -114,7 +121,7 @@ The last command prints the result with visible marks:
 
 ### The tagged text
 
-`text.txt` is plain text that you or Claude can edit and review in any editor:
+`text.txt` is plain text that you or the agent can edit and review in any editor:
 
 ```
 === 02 Projekty | cols=2
@@ -155,7 +162,7 @@ examples = [["Firma s. r. o.", "Firma s.~r.~o."]]
 
 - The common table is `languages/languages.toml`; the language extras are
   `languages/<code>/rules.toml`.
-- Give Claude the rule and a few examples in plain words. It writes the rule and runs the
+- Give your agent the rule and a few examples in plain words. It writes the rule and runs the
   tests, so a new rule cannot break an old one.
 - Format guide: [references/language-packs.md](skills/idml-publisher/references/language-packs.md).
 
@@ -167,7 +174,8 @@ python3 scripts/test_languages.py cs         # Czech examples, readable output
 ## What is checked, and what is not
 
 - **Every build:** the IDML package structure and every XML part are checked automatically.
-- **Affinity:** if it is installed, Claude opens the file in Affinity and looks at the pages.
+- **Affinity:** if it is installed and the agent can see it (in Claude Code through the
+  Affinity connector), the agent opens the file and looks at the pages.
   Affinity ignores *span columns*, and may ignore *Balance Ragged Lines* and GREP styles.
   That is Affinity, not the file.
 - **InDesign is the real target.** A 27-page annual report built this way opened and worked in
@@ -176,12 +184,14 @@ python3 scripts/test_languages.py cs         # Czech examples, readable output
 
 ## Requirements
 
-- Python 3.11+ (standard library only).
+- Python 3.9+ (standard library only; on 3.9–3.10 a built-in TOML reader replaces `tomllib`).
 - For PDF sources: `pymupdf`.
 - Optional: Affinity with MCP enabled, for visual checks.
 
 ## Version history
 
+- **0.3** – agent-neutral: single command (`idml_publisher.py`), instructions without tool names,
+  install steps for other agents.
 - **0.2** – multilingual typography (17 languages), per-story language, balanced text, unit
   tests.
 - **0.1** – first version: Czech typography, PDF/DOCX/Markdown input, two presets.

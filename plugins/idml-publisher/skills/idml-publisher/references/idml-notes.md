@@ -45,6 +45,6 @@ in `StoryList`.
 ## Known reader differences
 
 - **Affinity**: imports styles, colours, fonts, folios, threading correctly; ignores span columns;
-  `Document.load` from MCP scripts is denied – open with `open -a Affinity file.idml`.
+  loading a document from Affinity's scripting interface is denied – open the file in the app instead (macOS: `open -a Affinity file.idml`).
 - **InDesign**: a full 27-page annual report built with this generator opens and works (user-confirmed 2026-11). InDesign is not
   installed on this machine, so later checks depend on the user – record findings in `lessons.md`.
