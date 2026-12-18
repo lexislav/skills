@@ -98,3 +98,26 @@ on a narrow screen. Use the same keys in the styles file of a job.
   To enable it on a Mac: `brew install epubcheck` (Homebrew brings Java with it). Elsewhere,
   install Java and download the jar from the W3C epubcheck releases, then
   `export EPUBCHECK=/path/to/epubcheck.jar`.
+
+## Tagged text in the EPUB
+
+The shared format is `tagged-text.md`. EPUB specifics:
+
+- A story → one XHTML file (`text/s01.xhtml`, …), a new page in the reader. `lang=` sets the
+  file's `lang` / `xml:lang`; every language used also goes into the OPF as `dc:language`.
+  The print options (`cols`, `pages`, `frame`, `valign`, `master`) are ignored.
+- The story name without its leading number ("02 Projekty" → "Projekty") is the TOC entry of a
+  story that has no `h1`/`h2`.
+- `h1`…`h6` → `<h1>`…`<h6>`; `h1` and `h2` make the table of contents (an `h2` nests under the
+  `h1` before it in the same story only). List items → `<ul>`/`<ol>`; everything else → `<p>`.
+  Each element gets `class="key"`.
+- Inline tags → `<span class="key">`; nested tags give one span with both classes, and a
+  combined style `b+nb` becomes the selector `span.b.nb`.
+- `@img`: the image is copied into the book (`.jpg .png .gif .svg .webp`) as
+  `<figure><img alt="…"/></figure>`, with a following `@foto`/`@caption` as `<figcaption>`.
+  A missing alt text is a warning (and changes the accessibility metadata); a missing file
+  stops the build with the line number.
+- `<br>` → `<br/>`; `<tab>` → `<span class="tab">` (an em space with a minimum width).
+- From styles.json the EPUB reads `document.language`, `document.title`, `typography`, the
+  paragraph and character styles, `aliases`, `colors` and the `"epub"` section (above); page
+  size, the fonts table, folio and tabs are for print.

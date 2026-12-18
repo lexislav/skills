@@ -7,6 +7,8 @@
 2. **Extras** from `languages/<code>/rules.toml`: regex rules whose examples run as tests.
    Czech has many; see `language-packs.md`.
 
+Shared by idml-, epub- and pdf-publisher: the same rules give the same characters in every output.
+
 Notation: `~` = U+00A0 no-break space (InDesign `~S`); `^` = U+202F fixed no-break space (`~s`).
 
 ## Languages
@@ -91,29 +93,24 @@ Deliberate differences from Station0:
 }
 ```
 
-A story in another language: `=== Name | lang=de`. It gets the German rules, and its
-paragraphs get `AppliedLanguage="$ID/German: 2006 Reform"`.
+A story in another language: `=== Name | lang=de`. It gets the German rules and the German
+language tag: `AppliedLanguage="$ID/German: 2006 Reform"` in the IDML, `lang="de"` in the EPUB
+and the PDF.
 
-## Balanced text (web → InDesign)
+## Balanced text and line breaking
 
-| Web | InDesign, written into the paragraph styles | Default |
-|---|---|---|
-| `text-wrap: balance` | Balance Ragged Lines (`<BalanceRaggedLines>FullyBalanced` in Properties) | headings `h1–h3`, `perex`, `quote`, `vyzva`, `foto`, `caption`; never on justified styles (the report warns) |
-| `text-wrap-style: pretty` | Adobe Paragraph Composer (`Composer="HL Composer"`) | all styles |
-| no runt (last line ≥ 2 words) | GREP style: *No Break* on `(?<=\s)\S{1,12}\s\S{1,12}[[:punct:]]*$` | justified styles and lists |
-| `hyphens: auto` + `lang` | Hyphenation, AppliedLanguage; no capitalised words, not the last word; min. 3 letters before and after the break (2 for de) | body; off where a style says `"hyph": false` |
-| `orphans` / `widows: 2` | `KeepFirstLines="2"`, `KeepLastLines="2"` | all |
-| `white-space: nowrap` | *No Break* character style | phones, accounts, e-mails, short URLs |
+The decision which styles get what is shared (`tagged.py`); each output writes it its own way.
 
-You can override these per style: `"balance": true/false`, `"no_runts": true/false`.
+| Setting | Default styles | IDML (InDesign) | EPUB (CSS) | PDF (Typst) |
+|---|---|---|---|---|
+| balanced lines | headings `h1–h3`, `perex`, `quote`, `vyzva`, `foto`, `caption`; never justified styles (the report warns) | Balance Ragged Lines | `text-wrap: balance` | narrowest width that keeps the line count |
+| no runt (last line ≥ 2 words) | justified styles and lists | GREP style *No Break* on the last two words | `text-wrap: pretty` | runt cost 500 % |
+| good line breaking | all | Adobe Paragraph Composer | `text-wrap: pretty` | Knuth–Plass (justified) / optimized (ragged) |
+| hyphenation + language | body; off where `"hyph": false` | Hyphenation, AppliedLanguage; min. 3 letters before and after (2 for de) | `hyphens: auto` + `lang` | `hyphenate` + `lang`; Typst's own minimums |
+| widows / orphans | all | keep first / last 2 lines | `orphans: 2; widows: 2` | Typst's widow and orphan costs |
+| no-break spans | phones, accounts, e-mails, short URLs | *No Break* character style | `white-space: nowrap` | unbreakable box |
 
-What has been verified:
-
-- The `HL Composer` value and the place of `BalanceRaggedLines` come from real InDesign exports.
-- `AllGREPStyles` follows the IDML schema, but none of the exports on hand contained a GREP
-  style, so check the first job in InDesign (Paragraph Style Options → GREP Style).
-- Affinity may ignore Balance Ragged Lines and GREP styles on import. That is not a bug in the
-  file.
+Override per style: `"balance": true/false`, `"no_runts": true/false`.
 
 ## Check by eye, per language
 

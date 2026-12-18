@@ -46,7 +46,7 @@ choices, the target, and reporting honestly what was and was not verified.
    and install it there), review the tags (`references/tagged-text.md`), and **list every
    editorial change** for the user.
 3. **Styles.** Use the job's `styles.json` if there is one, else copy the closest preset and
-   ask for fonts and format. PDF-only settings go in a `"pdf"` section (`references/tagged-text.md`).
+   ask for fonts and format. PDF-only settings go in a `"pdf"` section (`references/pdf-options.md`).
 4. **Target.** Ask which PDF is wanted if the user did not say:
    - `print` – for a printer: bleed (default `document.bleed_mm`, 3 mm), `--marks` if the
      printer wants crop marks, CMYK, TrimBox + BleedBox;
@@ -95,5 +95,5 @@ choices, the target, and reporting honestly what was and was not verified.
   are reported, not converted.
 
 How it is built and why (engine choice, every style mapping, limits): `references/design.md`.
-Language rules: `references/language-packs.md`. Experience from jobs: `references/lessons.md` –
+What the language rules do and what to check by eye: `references/typography.md`; the rule file format: `references/language-packs.md`. Experience from jobs: `references/lessons.md` –
 read it, and add to it after each job.

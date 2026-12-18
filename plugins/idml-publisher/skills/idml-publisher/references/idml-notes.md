@@ -48,3 +48,31 @@ in `StoryList`.
   loading a document from Affinity's scripting interface is denied – open the file in the app instead (macOS: `open -a Affinity file.idml`).
 - **InDesign**: a full 27-page annual report built with this generator opens and works (user-confirmed 2026-11). InDesign is not
   installed on this machine, so later checks depend on the user – record findings in `lessons.md`.
+
+## Balanced text in the IDML
+
+How the shared settings (`typography.md`, "Balanced text and line breaking") are written:
+
+- Balance Ragged Lines: `<BalanceRaggedLines type="enumeration">FullyBalanced</BalanceRaggedLines>` in the paragraph style's Properties.
+- Composer: `Composer="HL Composer"` (Adobe Paragraph Composer) on every style.
+- No runts: an `AllGREPStyles` GREP style applying *No Break* to `(?<=\s)\S{1,12}\s\S{1,12}[[:punct:]]*$`.
+- Widows / orphans: `KeepFirstLines="2"`, `KeepLastLines="2"`.
+
+What has been verified:
+
+- The `HL Composer` value and the place of `BalanceRaggedLines` come from real InDesign exports.
+- `AllGREPStyles` follows the IDML schema, but none of the exports on hand contained a GREP
+  style, so check the first job in InDesign (Paragraph Style Options → GREP Style).
+- Affinity may ignore Balance Ragged Lines and GREP styles on import. That is not a bug in the
+  file.
+
+## Tagged text in the IDML
+
+The shared format is `tagged-text.md`. IDML specifics:
+
+- Each story gets its own threaded text frames on its own pages. Without `pages=N` the page
+  count is estimated from `document.chars_per_page`.
+- `span` (span all columns) works in InDesign; Affinity ignores it.
+- `@img` becomes a placeholder paragraph `[image: path – alt]` in `@pokyn` (or the default
+  style) for the designer, listed in the report.
+- The `"epub"` and `"pdf"` sections of styles.json are ignored.

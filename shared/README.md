@@ -12,6 +12,8 @@ The pieces every publisher skill needs, kept here once:
 | `languages/` | `languages.toml` (17 languages) and the extras packs (`cs/rules.toml`) |
 | `presets/`, `examples/` | styles files and fictional sample texts used by every output |
 | `references/language-packs.md` | the rule file format |
+| `references/typography.md` | what the language rules do, balanced text in each output, what to check by eye |
+| `references/tagged-text.md` | the text.txt and styles.json format every skill reads; each skill keeps only its own additions |
 
 ## Why copies
 

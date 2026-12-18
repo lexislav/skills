@@ -36,6 +36,8 @@ SHARED = [
     "tests/test_typography.py",
     "tests/test_tagged.py",
     "references/language-packs.md",
+    "references/typography.md",
+    "references/tagged-text.md",
     "languages/",
     "presets/",
     "examples/",

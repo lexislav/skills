@@ -84,7 +84,7 @@ Use whatever your environment offers, and tell the user what was checked and wha
 
 The language files and the typography engine are the same as idml-publisher's
 (`languages/languages.toml` for the common rules, `languages/<code>/rules.toml` for extras,
-`references/language-packs.md` for the format). Add or change a rule the same way: write it
+`references/language-packs.md` for the format, `references/typography.md` for what the rules do and what to check by eye). Add or change a rule the same way: write it
 with the user's examples, run `epub_publisher.py test`, show the result. In the source
 repository these files are copies of `shared/text-core/`; change them there and run
 `tools/sync_shared.py`, so both skills get the change.

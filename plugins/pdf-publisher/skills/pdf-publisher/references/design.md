@@ -123,7 +123,7 @@ Same keys as the IDML builder (`references/tagged-text.md`). Mapping:
 Story options: `cols`, `lang`, `master=none` (no folio), `frame=top:MM` / `frame=bottom:MM`
 (text block only MM high, at the top or bottom of the type area), `valign=bottom|center`,
 `pages=N` (minimum pages, see below), and PDF-only `bg=Swatch`, `bgimage=FILE`, `toc=DEPTH`
-(syntax in `tagged-text.md`).
+(syntax in `tagged-text.md`, PDF-only options in `pdf-options.md`).
 
 Decisions worth knowing:
 
