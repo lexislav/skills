@@ -16,6 +16,11 @@
       "name": "epub-publisher",
       "source": "./plugins/epub-publisher",
       "description": "Turn source documents or idml-publisher's tagged text into a valid EPUB 3 e-book with CSS from the same styles, a table of contents from the headings, and language-specific typography."
+    },
+    {
+      "name": "pdf-publisher",
+      "source": "./plugins/pdf-publisher",
+      "description": "Turn source documents or idml-publisher's tagged text into a finished PDF with Typst: print (bleed, crop marks, TrimBox/BleedBox, CMYK) or screen (RGB, links, bookmarks, PDF/UA), with the job's styles and language typography."
     }
   ]
 }
