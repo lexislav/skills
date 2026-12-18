@@ -67,3 +67,12 @@ Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md
   files, extractor, presets and examples are now copies of `shared/text-core/` in the
   repository (kept in sync by `tools/sync_shared.py`, checked in CI). The IDML output of all
   examples stayed byte-identical.
+
+## 2026-12 – a missing italic in the square preset (found by pdf-publisher)
+
+- `annual-report-215-square` sets the character style `i` ("Kurzíva") to `Italic` of the body
+  face, Lipa Agate Low Nar. The cuts activated on the test machine (Adobe Fonts: 300, 400,
+  500, 700, all upright) have no italic, so InDesign or Affinity marks "Lipa Agate Low Nar
+  Italic" as a missing font wherever `{i:}` is used. The IDML is still correct: install an
+  italic, or give `i` another font in the job's styles.json. pdf-publisher stops on the same
+  case and names the style (`character style {i:} in @text`).
