@@ -43,18 +43,23 @@ changes.
    - One `=== Story` per chapter: each story becomes one XHTML file, a new page in the reader.
    - Give every paragraph a style key by its meaning. `h1` and `h2` make the table of contents.
    - A story in another language: `=== Name | lang=de`.
+   - An image: `@img path | alt text`, optionally followed by a `@foto` caption. Always
+     write the alt text (what the image shows); ask the user when you can't tell.
+     Only images placed this way and the cover are supported – no tables or floats.
    - Fix only obvious typos. **List every editorial change** for the user.
 3. **Styles.** Use the print job's `styles.json` if there is one, so the e-book looks related
    to the print. Otherwise copy the closest preset. EPUB-only settings go in an `"epub"`
-   section (fonts, colours, extra CSS: `references/epub.md`).
+   section: font stacks, `"align": {"RightAlign": "LeftAlign"}` and per-style overrides for
+   print styles that read badly on a screen, accessibility metadata, extra CSS
+   (`references/epub.md`).
    - Designer notes (`pokyn`), a printed table of contents (`toc1`, `toc2`) and folios are left
      out of the EPUB; set `"epub": true` on a style to keep it.
 4. **Metadata.** Ask for the title, author and a cover image if the user has them. Without
    `--title` the first `h1` is the title. The identifier is derived from title + author, so a
    rebuild stays the same book in the reader; pass `--id urn:isbn:…` when there is an ISBN.
 5. **Build**: `epub_publisher.py build text.txt --styles styles.json -o OUT.epub [--lang cs]`.
-   Read the report: stories with their language, the table of contents, left-out paragraphs,
-   style warnings, typography leftovers.
+   Read the report: stories with their language, the table of contents (as in the nav),
+   images, left-out paragraphs, style warnings (missing alt text), typography leftovers.
 6. **Verify** (next section). Fix, rebuild, re-check.
 7. **Report** to the user: where the file is, the table of contents, the languages, what was
    left out, the full list of text changes, and what was *not* verified.
@@ -68,7 +73,7 @@ Use whatever your environment offers, and tell the user what was checked and wha
   well-formed XML, the navigation, the `lang` attributes and the CSS classes.
 - **If `epubcheck` is installed** (on the PATH, or a jar path in the `EPUBCHECK` environment
   variable), the tests also run it. If it is not, say that the file was not checked with
-  epubcheck.
+  epubcheck (on a Mac `brew install epubcheck` installs it with Java).
 - **If you can open or render it**, look at the book in a reader (on macOS
   `open -a Books OUT.epub`; this also adds it to the user's Books library, so say so) or open
   a chapter XHTML with its CSS in a browser. Check the headings, a list, a long URL and a

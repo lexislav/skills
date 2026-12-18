@@ -21,6 +21,8 @@
   Tags can nest; the builder picks the combined style (`b+nb`) when it exists, otherwise the
   most specific single one.
 - `<br>` forced line break (U+2028), `<tab>` tab.
+- `@img path | alt text` is for the EPUB (epub-publisher). Here it becomes a placeholder
+  paragraph `[image: path – alt]` in `@pokyn` (or the default style), listed in the report.
 - Typography (nbsp etc.) is added by the builder – don't type nbsp by hand.
 
 ## styles.json

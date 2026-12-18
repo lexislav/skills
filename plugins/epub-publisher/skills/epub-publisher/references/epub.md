@@ -12,12 +12,26 @@ OEBPS/css/book.css            generated from styles.json
 OEBPS/text/s01.xhtml …        one file per === story
 OEBPS/text/cover.xhtml        with --cover
 OEBPS/images/cover.jpg        with --cover (properties="cover-image")
+OEBPS/images/i01-name.jpg …   images from @img lines
 ```
 
 - **Metadata:** `dc:identifier` (`--id`, else `urn:uuid:` derived from title + author, so a
   rebuild is the same book), `dc:title`, one `dc:language` per language used (the document
   language first), `dc:creator` (`--author`), `dcterms:modified` (now, or
   `SOURCE_DATE_EPOCH`).
+- **Accessibility** (schema.org, EPUB Accessibility 1.1), computed from the content:
+
+  | property | value |
+  |---|---|
+  | `accessMode` | `textual`, plus `visual` when there is a cover or an image |
+  | `accessModeSufficient` | `textual`; `textual,visual` when an image has no alt text |
+  | `accessibilityFeature` | `structuralNavigation`, `tableOfContents`, `readingOrder`, plus `alternativeText` when every image (and the cover) has alt text |
+  | `accessibilityHazard` | `none` |
+  | `accessibilitySummary` | one English sentence that says the above |
+
+  Replace any of them in `"epub": {"accessibility": {…}}` (a string or a list of strings), for
+  example a summary in the book's language. Check the claims when the book has tables, maths
+  or images whose alt text is only a caption.
 - **Reproducible:** with `SOURCE_DATE_EPOCH` set, the same input gives the same bytes (zip
   dates are fixed).
 
@@ -58,6 +72,9 @@ small caps; `nobreak` and the `nb` key → `white-space: nowrap`; `no_language` 
 
 ```jsonc
 "epub": {
+  "align":  {"RightAlign": "LeftAlign"},     // map alignments in every style (print → screen)
+  "styles": {"h1": {"just": "CenterAlign"}},  // override properties of single styles (after align)
+  "accessibility": {"accessibilitySummary": "…"},
   "fonts":  {"Urban Grotesk": "\"Urban Grotesk\", \"Helvetica Neue\", Arial, sans-serif"},
   "colors": {"Accent": "#1a4d8f"},          // instead of the CMYK conversion
   "toc_title": "Obsah",                     // default: by document language
@@ -67,10 +84,17 @@ small caps; `nobreak` and the `nb` key → `white-space: nowrap`; `no_language` 
 
 Fonts are not embedded (a licence question for every font); the reader uses the stack.
 
+Both presets have an `"epub"` section: the square annual-report preset maps its print fonts
+(Lipa Agate, Urban Grotesk) to serif and system-sans stacks and turns its right-aligned
+headings and blocks left-aligned (`"align": {"RightAlign": "LeftAlign"}`), which reads better
+on a narrow screen. Use the same keys in the styles file of a job.
+
 ## Checking
 
 - The tests check the zip structure, well-formed XML, manifest = files, navigation links to
   existing ids, `lang` attributes, CSS classes, and the typography characters.
 - `epubcheck` (the reference validator, Java) runs in the tests when it is on the PATH or
-  `EPUBCHECK` points to its jar. Install: `brew install epubcheck`, or download the jar from
-  the W3C epubcheck releases.
+  `EPUBCHECK` points to its jar; otherwise that test is skipped and the test output says so.
+  To enable it on a Mac: `brew install epubcheck` (Homebrew brings Java with it). Elsewhere,
+  install Java and download the jar from the W3C epubcheck releases, then
+  `export EPUBCHECK=/path/to/epubcheck.jar`.

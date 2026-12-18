@@ -29,6 +29,13 @@ ignored, so one `text.txt` and one `styles.json` serve both outputs.
 - Inline tags `{key:…}` – any key from `character_styles` → `<span class="key">`. Nested tags
   give one span with both classes (`<span class="b nb">`); a combined style `b+nb` in
   styles.json becomes the CSS selector `span.b.nb`.
+- `@img path | alt text` – an image (EPUB only). The path is relative to the text file; the
+  image is copied into the book (`.jpg .png .gif .svg .webp`) and becomes
+  `<figure><img alt="…"/></figure>`. A `@foto` (or `@caption`) paragraph right after it becomes
+  the `<figcaption>`. **Write the alt text**: the build warns when it is missing, and the
+  accessibility metadata then says not every image has a text alternative. A missing file
+  stops the build with the line number. idml-publisher turns `@img` into a placeholder
+  paragraph for the designer (`@pokyn`, or the default style) and lists it in its report.
 - `<br>` → `<br/>`; `<tab>` → `<span class="tab">` (an em space with a minimum width).
 - Typography (no-break spaces, quotes, dashes) is added by the builder – don't type it by hand.
 
@@ -40,6 +47,7 @@ for the print):
 - `document.language`, `document.title` (optional; else `--title`, else the first `h1`)
 - `typography` – the same options as for print (described in idml-publisher's `references/typography.md`)
 - `paragraph_styles`, `character_styles`, `aliases`, `colors`
-- `"epub": {…}` – EPUB-only settings, see `references/epub.md`
+- `"epub": {…}` – EPUB-only settings (fonts, colours, alignment and per-style overrides,
+  accessibility metadata, extra CSS), see `references/epub.md`
 - per paragraph style: `"epub": false` leaves a style out, `"epub": true` keeps a style that is
   left out by default (`pokyn`, `toc1`, `toc2`, `folio`).

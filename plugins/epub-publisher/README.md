@@ -35,6 +35,14 @@ report.pdf / .docx / .md / .txt         styles.json of the print job, or a prese
   captions; `text-wrap: pretty` and hyphenation on body text; orphans and widows.
   No-break spans become `white-space: nowrap`; long URLs are not hyphenated and may break
   after `/`.
+- **Images:** `@img path | alt text` places an image, with the following `@foto` paragraph
+  as its caption. The build warns when the alt text is missing.
+- **Accessibility metadata** (schema.org) computed from the content: access modes, features
+  (structural navigation, table of contents, reading order, alternative text), no hazards,
+  and a summary. Override it in `styles.json`.
+- **Print presets read well as e-books:** the `"epub"` section of a styles file maps print
+  fonts to screen font stacks and can turn right-aligned print headings left
+  (`"align"`), or change single styles (`"styles"`).
 - **Left out by default:** designer notes (`pokyn`), a printed table of contents and folios.
 - **A report:** chapters with their language, the table of contents, what was left out, and
   places the typography rules probably missed.
@@ -79,11 +87,17 @@ it is copied into an agent's skills folder.
   XML of every XHTML/OPF/NCX part, the manifest, the navigation links, the `lang`
   attributes, the CSS classes and the typography characters are checked. The same input
   builds to the same bytes when `SOURCE_DATE_EPOCH` is set.
-- **epubcheck**, the reference validator, runs in the tests when it is installed (`brew
-  install epubcheck`, or a jar path in `EPUBCHECK`). **It was not available when 0.1 was
-  written, so 0.1 has not been through epubcheck yet.**
+- **epubcheck**, the reference validator, runs in the tests when it is installed; otherwise
+  that one test is skipped. To enable it on a Mac: `brew install epubcheck` (Homebrew brings
+  Java with it), or point `EPUBCHECK` at the jar. **0.1 has not been through epubcheck yet**
+  (no Java on the development Mac).
 - **Readers:** 0.1 has not yet been checked visually in a reader. Please open the bilingual
   example in Apple Books, Thorium or Kobo and report what you see.
+
+## Not supported (yet)
+
+Tables, footnotes, in-text links other than plain URLs, embedded fonts, and images other
+than `@img` lines and the cover.
 
 ## Requirements
 
@@ -94,4 +108,5 @@ it is copied into an agent's skills folder.
 ## Version history
 
 - **0.1** – first version: EPUB 3 from tagged text or a raw source, CSS from styles.json,
-  nav + NCX, cover, per-story language, balanced text, shared text core with idml-publisher.
+  nav + NCX, cover, `@img` images, accessibility metadata, e-book overrides for print styles,
+  per-story language, balanced text, shared text core with idml-publisher.

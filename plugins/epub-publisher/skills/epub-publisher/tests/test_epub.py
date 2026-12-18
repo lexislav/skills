@@ -140,6 +140,13 @@ class Content(unittest.TestCase):
     def test_h2_does_not_nest_across_stories(self):
         nav = self.files["OEBPS/nav.xhtml"].decode()
         self.assertNotIn("<ol>\n<li><a href=\"text/s03", nav)
+        self.assertIn('href="text/s03.xhtml#s03-t1"', nav)          # anchor named neutrally, not "h1"
+        # the build report shows the same tree as nav.xhtml
+        report = (Path(self.tmp.name) / "b_report.txt").read_text(encoding="utf-8")
+        toc = report.split("Table of contents (as in nav.xhtml):\n")[1].split("\n\n")[0].splitlines()
+        self.assertEqual(len(toc), 3)
+        self.assertTrue(all(x.startswith("  ") and not x.startswith("   ") for x in toc), toc)   # all top level
+        self.assertTrue(toc[2].startswith("  A short"))
 
     def test_classes_and_css(self):
         css = self.rfiles["OEBPS/css/book.css"].decode()
@@ -192,9 +199,106 @@ class Content(unittest.TestCase):
             self.assertIn("line 2: @pokyn", report)
             self.assertIn("line 4: @toc1", report)
             page = zipfile.ZipFile(out).read("OEBPS/text/s01.xhtml").decode()
-            self.assertIn('<h1 class="h1" id="s01-h1">First<br/>line</h1>', page)
+            self.assertIn('<h1 class="h1" id="s01-t1">First<br/>line</h1>', page)
             self.assertNotIn("Designer", page)
             self.assertIn('<span class="sup">1</span>', page)
+
+
+PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4"
+       b"\x89\x00\x00\x00\rIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82")
+OPF_META = re.compile(r'<meta property="schema:(\w+)">(.*?)</meta>')
+
+
+def a11y(opf):
+    out = {}
+    for k, v in OPF_META.findall(opf):
+        out.setdefault(k, []).append(v)
+    return out
+
+
+class Accessibility(unittest.TestCase):
+    def test_text_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "a.epub"
+            build(CASES[0][0], out)
+            m = a11y(zipfile.ZipFile(out).read("OEBPS/content.opf").decode())
+            self.assertEqual(m["accessMode"], ["textual"])
+            self.assertEqual(m["accessModeSufficient"], ["textual"])
+            self.assertEqual(m["accessibilityFeature"], ["structuralNavigation", "tableOfContents", "readingOrder"])
+            self.assertEqual(m["accessibilityHazard"], ["none"])
+            self.assertEqual(len(m["accessibilitySummary"]), 1)
+
+    def test_images_and_override(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "pics").mkdir()
+            (Path(d) / "pics" / "chapel.png").write_bytes(PNG)
+            (Path(d) / "map.png").write_bytes(PNG)
+            src = Path(d) / "t.txt"
+            src.write_text("=== 01 A\n@h1 Chapel\n@img pics/chapel.png | The chapel after the repair\n"
+                           "@foto Photo: Jan Novák\n@text After.\n@img map.png\n", encoding="utf-8")
+            out = Path(d) / "t.epub"
+            report = build(src, out)
+            self.assertIn("map.png has no alt text", report)
+            z = zipfile.ZipFile(out)
+            page = z.read("OEBPS/text/s01.xhtml").decode()
+            self.assertIn('<figure class="img">\n<img src="../images/i01-chapel.png" alt="The chapel after the repair"/>'
+                          '\n<figcaption class="foto">Photo: Jan Novák</figcaption>\n</figure>', page)
+            self.assertIn('<img src="../images/i02-map.png" alt=""/>\n</figure>', page)
+            self.assertEqual(z.read("OEBPS/images/i01-chapel.png"), PNG)
+            ET.fromstring(z.read("OEBPS/text/s01.xhtml"))
+            opf = z.read("OEBPS/content.opf").decode()
+            self.assertIn('href="images/i02-map.png" media-type="image/png"', opf)
+            m = a11y(opf)
+            self.assertEqual(m["accessMode"], ["textual", "visual"])
+            self.assertEqual(m["accessModeSufficient"], ["textual,visual"])     # one image has no alt
+            self.assertNotIn("alternativeText", m["accessibilityFeature"])
+            # overrides from styles.json
+            import json
+            cfg = json.loads((SKILL / "presets/a4-report/styles.json").read_text(encoding="utf-8"))
+            cfg["epub"]["accessibility"] = {"accessibilitySummary": "Custom summary.",
+                                            "accessibilityHazard": ["noFlashingHazard", "noSoundHazard"]}
+            styles = Path(d) / "s.json"
+            styles.write_text(json.dumps(cfg), encoding="utf-8")
+            src.write_text("=== 01 A\n@h1 Chapel\n@img pics/chapel.png | The chapel\n", encoding="utf-8")
+            build(src, out, "--styles", str(styles))
+            m = a11y(zipfile.ZipFile(out).read("OEBPS/content.opf").decode())
+            self.assertEqual(m["accessibilitySummary"], ["Custom summary."])
+            self.assertEqual(m["accessibilityHazard"], ["noFlashingHazard", "noSoundHazard"])
+            self.assertIn("alternativeText", m["accessibilityFeature"])
+            self.assertEqual(m["accessModeSufficient"], ["textual"])
+
+    def test_missing_image_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "t.txt"
+            src.write_text("=== 01 A\n@img nope.png | x\n", encoding="utf-8")
+            with self.assertRaisesRegex(AssertionError, "line 2: image not found"):
+                build(src, Path(d) / "t.epub")
+
+
+class PrintPresets(unittest.TestCase):
+    def test_square_preset_reads_well(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / "sq.epub"
+            build(CASES[1][0], out, "--preset", "annual-report-215-square")
+            css = zipfile.ZipFile(out).read("OEBPS/css/book.css").decode()
+            h1 = re.search(r"h1\.h1 \{(.*?)\}", css, re.S).group(1)
+            self.assertIn("text-align: left", h1)                      # "align": RightAlign → LeftAlign
+            self.assertIn("-apple-system", h1)                          # e-book font stack
+            self.assertNotIn("text-align: right", css)
+
+    def test_style_override(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            cfg = json.loads((SKILL / "presets/a4-report/styles.json").read_text(encoding="utf-8"))
+            cfg["epub"]["styles"] = {"h1": {"just": "CenterAlign", "color": "Accent"}}
+            styles = Path(d) / "s.json"
+            styles.write_text(json.dumps(cfg), encoding="utf-8")
+            out = Path(d) / "o.epub"
+            build(CASES[0][0], out, "--styles", str(styles))
+            css = zipfile.ZipFile(out).read("OEBPS/css/book.css").decode()
+            h1 = re.search(r"h1\.h1 \{(.*?)\}", css, re.S).group(1)
+            self.assertIn("text-align: center", h1)
+            self.assertIn("color: #", h1)
 
 
 class Command(unittest.TestCase):

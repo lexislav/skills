@@ -111,7 +111,16 @@ class Doc:
 
 # ---------------------------------------------------------------- source
 def parse_source(path, doc):
-    return tagged.read(path, doc.ps, doc.aliases)
+    stories = tagged.read(path, doc.ps, doc.aliases)
+    # @img lines (used by the EPUB) become a placeholder paragraph for the designer
+    note = "pokyn" if "pokyn" in doc.ps else doc.cfg.get("default_style", next(k for k in doc.ps if k != "_base"))
+    for st in stories:
+        for i, (key, text, n) in enumerate(st["paras"]):
+            if key == tagged.IMAGE:
+                path, _, alt = (x.strip() for x in text.partition("|"))
+                st["paras"][i] = (note, f"[image: {path}{' – ' + alt if alt else ''}]", n)
+                doc.warnings.append(f"line {n}: @img {path} – placed as a placeholder paragraph (@{note})")
+    return stories
 
 
 def parse_inline(text, doc, typo=None):

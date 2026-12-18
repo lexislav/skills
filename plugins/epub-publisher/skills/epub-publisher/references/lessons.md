@@ -20,6 +20,17 @@ fixed. When a lesson repeats, turn it into a rule in SKILL.md or the scripts.
   English summary has only an `h2`). Nesting is limited to one story file.
 - **List items based on a list style** (`odrk` based on `odr`) are list items too: the list
   property is read through `based`, also for the balance decision.
+- **Review fixes before the first release:**
+  - the build report printed the TOC from the flat heading list, so it nested the English
+    `h2` under the German `h1` while `nav.xhtml` did not. The report now prints the same tree
+    as the nav;
+  - heading anchors were `sNN-h1`, `sNN-h2` … by count, so a story starting with an `h2` got
+    `s03-h1`. They are now neutral: `sNN-t1`, `sNN-t2` …;
+  - print presets made poor e-books (right-aligned headings, print-only fonts). The `"epub"`
+    section got `align` and `styles` overrides, and both presets use them;
+  - accessibility metadata is now written, computed from the content;
+  - images: a minimal `@img path | alt` line. `tagged.py` is shared, so idml-publisher turns it
+    into a placeholder paragraph rather than failing on an unknown style.
 - **Not yet checked:** epubcheck (no Java on the development Mac) and the look in a real
   reader. Apple Books could not be inspected by the agent; open the bilingual example in
   Books, Thorium or Kobo and record what you see here.

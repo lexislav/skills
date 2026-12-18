@@ -49,5 +49,11 @@
     "url":   {"name": "Web address", "no_language": true},
     "b+url": {"name": "Bold – web address", "style": "Bold", "no_language": true}
   },
-  "folio": {"style": "folio", "template": "#", "placement": "bottom-outside", "offset_mm": 10}
+  "folio": {"style": "folio", "template": "#", "placement": "bottom-outside", "offset_mm": 10},
+  "epub": {
+    "fonts": {
+      "Georgia": "Georgia, Charter, \"Iowan Old Style\", \"Times New Roman\", serif",
+      "Helvetica Neue": "\"Helvetica Neue\", -apple-system, system-ui, Arial, sans-serif"
+    }
+  }
 }

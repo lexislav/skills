@@ -71,6 +71,17 @@ class Build(unittest.TestCase):
             self.assertIn("GrepExpression", body)
             self.assertIn('Composer="HL Composer"', styles)
 
+    def test_image_line_becomes_placeholder(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "t.txt"
+            src.write_text("=== 01 A\n@h1 Title\n@img pics/a.jpg | A chapel\n@text Body.\n", encoding="utf-8")
+            out = Path(d) / "i.idml"
+            report = build(src, "presets/a4-report/styles.json", "en", out)
+            self.assertIn("@img pics/a.jpg – placed as a placeholder paragraph (@pokyn)", report)
+            story = zipfile.ZipFile(out).read("Stories/Story_u_st01.xml").decode()
+            self.assertIn("[image: pics/a.jpg\u00a0– A chapel]", story)
+            self.assertIn('AppliedParagraphStyle="ParagraphStyle/Note to designer"', story)
+
     def test_single_command_from_markdown(self):
         cli = SKILL / "scripts" / "idml_publisher.py"
         with tempfile.TemporaryDirectory() as d:

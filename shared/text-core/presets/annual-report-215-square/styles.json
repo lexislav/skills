@@ -69,5 +69,14 @@
     "url":   {"name": "Webová adresa", "no_language": true},
     "b+url": {"name": "Tučné – webová adresa", "style": "Bold", "no_language": true}
   },
-  "folio": {"style": "folio", "template": "{blue:/}{red:/} # {blue:/}{red:/}", "placement": "outer-vertical", "offset_mm": 7.8}
+  "folio": {"style": "folio", "template": "{blue:/}{red:/} # {blue:/}{red:/}", "placement": "outer-vertical", "offset_mm": 7.8},
+  "epub": {
+    "_comment": "E-book settings: readers don't have the print fonts, and right-aligned headings read badly on a narrow screen.",
+    "fonts": {
+      "Lipa Agate Low Nar": "\"Lipa Agate Low Nar\", Charter, \"Iowan Old Style\", Georgia, \"Times New Roman\", serif",
+      "Lipa Agate Low": "\"Lipa Agate Low\", Charter, \"Iowan Old Style\", Georgia, \"Times New Roman\", serif",
+      "Urban Grotesk": "\"Urban Grotesk\", -apple-system, system-ui, \"Helvetica Neue\", Arial, sans-serif"
+    },
+    "align": {"RightAlign": "LeftAlign"}
+  }
 }
