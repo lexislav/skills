@@ -1,0 +1,147 @@
+# Common typography rules per language – ported from Station0 Typography::LANGUAGES.
+# The engine (scripts/typography.py) applies these to every language listed here;
+# languages/<code>/rules.toml adds language-specific extras on top (Czech has many).
+#
+# quotes   4 characters: double open, double close, single open, single close
+# words    one-letter words bound to the next word (lowercase; uppercase added automatically)
+# dash     the dash a spaced hyphen becomes (with a no-break space before it)
+# group    digit group separator: "nbsp" (U+00A0), "fixed" (U+202F) or a literal character
+# numbers  digit grouping on by default (5+ digit numbers split, typed groups bound)
+# ordinals bind ordinals and numeric dates: 5. května, 1. 1. 2026
+# abbr     abbreviations bound to the following number (regex alternatives)
+# ids      words whose number is never grouped (regex alternatives, case-insensitive)
+# punctuation  French spacing (« » ; ! ? :) – the only rule that inserts spaces
+# indesign IDML AppliedLanguage (names checked against Affinity's IDML importer table)
+
+[cs]
+quotes = "„“‚‘"
+words = "aiksouvz"
+dash = "–"
+group = "fixed"            # print convention for Czech (Station0 uses nbsp on the web)
+numbers = true
+ordinals = true
+abbr = 'č|čl|odst|písm|obr|tab|kap|str|s|r|tel'
+ids = 'PSČ|IČO?|DIČ|IČ DPH|tel|mob|č\. ?ú'
+indesign = "$ID/Czech"
+
+[sk]
+quotes = "„“‚‘"
+words = "aiksouvz"
+dash = "–"
+group = "fixed"
+numbers = true
+ordinals = true
+abbr = 'č|čl|ods|písm|obr|tab|kap|str|s|r|tel'
+ids = 'PSČ|IČO?|DIČ|IČ DPH|tel|mob|č\. ?ú'
+indesign = "$ID/Slovak"
+
+[pl]
+quotes = "„”«»"
+words = "aiouwz"
+dash = "–"
+group = "nbsp"
+abbr = 'nr|s|str|ust|pkt|tel|ul|rys|tab'
+indesign = "$ID/Polish"
+
+[de]
+quotes = "„“‚‘"
+dash = "–"
+group = "fixed"
+ordinals = true
+abbr = 'Nr|S|Abs|Tel|Abb|Tab|Kap'
+indesign = "$ID/German: 2006 Reform"
+hyphenate_min = 2          # HyphenateAfterFirst / BeforeLast
+
+[fr]
+quotes = "«»“”"
+dash = "–"
+group = "fixed"
+abbr = 'n°|p|art|tél|fig|chap'
+punctuation = true
+indesign = "$ID/French"
+
+[en]
+quotes = "“”‘’"
+dash = "–"
+group = ","
+abbr = 'No|p|pp|fig|ch|Tel'
+indesign = "$ID/English: USA"
+
+[en-gb]
+quotes = "‘’“”"
+dash = "–"
+group = ","
+abbr = 'No|p|pp|fig|ch|Tel'
+indesign = "$ID/English: UK"
+
+[es]
+quotes = "«»“”"
+dash = "–"
+group = "nbsp"
+abbr = 'n\.?º|pág|tel|fig|cap'
+indesign = "$ID/Spanish"
+
+[it]
+quotes = "«»“”"
+dash = "–"
+group = "fixed"
+abbr = 'n|pag|tel|fig|cap'
+indesign = "$ID/Italian"
+
+[pt]
+quotes = "“”‘’"
+dash = "–"
+group = "nbsp"
+abbr = 'n\.?º|pág|tel|fig|cap'
+indesign = "$ID/Portuguese"
+
+[nl]
+quotes = "“”‘’"
+dash = "–"
+group = "."
+abbr = 'nr|blz|tel|fig|hfst'
+indesign = "$ID/Dutch: 2005 Reform"
+
+[hu]
+quotes = "„”»«"
+words = "as"
+dash = "–"
+group = "nbsp"
+indesign = "$ID/Hungarian"
+
+[ru]
+quotes = "«»„“"
+words = "авикосуя"
+dash = "—"
+group = "nbsp"
+abbr = 'с|стр|рис|табл|гл|тел|№'
+indesign = "$ID/Russian"
+
+[uk]
+quotes = "«»„“"
+words = "авзійоу"
+dash = "—"
+group = "nbsp"
+abbr = 'с|стор|рис|табл|розд|тел|№'
+indesign = "$ID/Ukrainian"
+
+[sv]
+quotes = "””’’"
+dash = "–"
+group = "nbsp"
+abbr = 'nr|s|tel|fig|kap'
+indesign = "$ID/Swedish"
+
+[da]
+quotes = "»«›‹"
+dash = "–"
+group = "."
+abbr = 'nr|s|tlf|fig|kap'
+indesign = "$ID/Danish"
+
+[fi]
+quotes = "””’’"
+dash = "–"
+group = "nbsp"
+abbr = 'nro|s|puh|kuva|luku'
+indesign = "$ID/Finnish"

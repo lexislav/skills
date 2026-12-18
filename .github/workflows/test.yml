@@ -20,3 +20,8 @@ jobs:
         run: |
           python --version
           python -I scripts/idml_publisher.py test
+      - name: shared text core in sync
+        run: python -I tools/sync_shared.py --check
+      - name: epub-publisher tests
+        working-directory: plugins/epub-publisher/skills/epub-publisher
+        run: python -I scripts/epub_publisher.py test

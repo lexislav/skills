@@ -1,0 +1,73 @@
+{
+  "_comment": "Square 215 × 215 mm annual report, 2 columns, right-aligned headings, Czech style names. Measured from a real report (NOF 2018 design). Values in pt unless the key ends in _mm. Fonts are commercial (Lipa Agate, Urban Grotesk) – swap in your own families.",
+  "document": {
+    "width_mm": 215, "height_mm": 215,
+    "margins_mm": {"top": 17, "bottom": 17, "inside": 17, "outside": 17},
+    "columns": 2, "gutter_mm": 9, "bleed_mm": 3,
+    "baseline_pt": 13,
+    "chars_per_page": 3300,
+    "language": "cs"
+  },
+  "fonts": {
+    "Lipa Agate Low Nar": {"Regular": "LipaAgateLowNar-Regular", "Bold": "LipaAgateLowNar-Bold",
+                           "Medium": "LipaAgateLowNar-Medium", "Light": "LipaAgateLowNar-Light"},
+    "Lipa Agate Low": {"Regular": "LipaAgateLow-Regular"},
+    "Urban Grotesk": {"Regular": "UrbanGroteskReBo-Regular", "Bold": "UrbanGroteskReBo-Bold",
+                      "Italic": "UrbanGroteskReBo-Italic"}
+  },
+  "colors": {
+    "Akcent červená": [0, 90, 80, 0],
+    "Akcent modrá": [90, 50, 0, 0],
+    "Pokyn pro grafika (netisknout)": [0, 100, 0, 0]
+  },
+  "default_style": "text",
+  "paragraph_styles": {
+    "_base":   {"name": "Základ", "font": "Lipa Agate Low Nar", "style": "Regular", "size": 10, "lead": 13, "just": "LeftAlign", "hyph": true},
+    "text":    {"name": "Text", "just": "LeftJustified", "sa": 13},
+    "textr":   {"name": "Text – bez mezery za", "based": "text", "sa": 0},
+    "perex":   {"name": "Perex", "just": "RightAlign", "sa": 13, "hyph": false, "span": true},
+    "h1":      {"name": "Nadpis 1 – kapitola", "font": "Urban Grotesk", "size": 26, "lead": 26, "just": "RightAlign", "sa": 26, "hyph": false, "span": true, "keepnext": 3, "keepall": true, "next": "perex"},
+    "h2":      {"name": "Nadpis 2", "font": "Urban Grotesk", "size": 18, "lead": 20, "just": "RightAlign", "sb": 26, "sa": 13, "hyph": false, "span": true, "keepnext": 3, "keepall": true, "next": "text"},
+    "h3":      {"name": "Mezititulek", "style": "Bold", "size": 11, "just": "RightAlign", "sb": 13, "caps": true, "track": 20, "hyph": false, "keepnext": 2, "keepall": true, "next": "textr"},
+    "odr":     {"name": "Odrážka", "just": "LeftJustified", "li": 14, "fi": -14, "list": "bullet", "bullet": "×"},
+    "odrk":    {"name": "Odrážka – poslední", "based": "odr", "sa": 13},
+    "cis":     {"name": "Číslovaný seznam", "just": "LeftJustified", "li": 14, "fi": -14, "list": "number"},
+    "cisk":    {"name": "Číslovaný seznam – poslední", "based": "cis", "sa": 13},
+    "proj":    {"name": "Projekt – název", "just": "RightAlign", "sb": 13, "hyph": false, "keepnext": 2, "keepall": true, "next": "projd"},
+    "projd":   {"name": "Projekt – údaje", "size": 8, "lead": 12, "just": "RightAlign", "hyph": false, "keepnext": 1, "keepall": true, "next": "projdk"},
+    "projdk":  {"name": "Projekt – údaje poslední", "based": "projd", "keepnext": 0, "next": "proj"},
+    "otazka":  {"name": "Otázka", "style": "Bold", "keepnext": 2, "keepall": true, "hyph": false, "next": "text"},
+    "jmeno":   {"name": "Jméno", "style": "Bold", "keepnext": 2, "keepall": true, "hyph": false, "next": "text"},
+    "datum":   {"name": "Datum úmrtí", "keepnext": 2},
+    "souhrnn": {"name": "Souhrn – program", "style": "Bold", "just": "RightAlign", "keepnext": 2, "hyph": false, "next": "souhrn"},
+    "souhrn":  {"name": "Souhrn – text", "just": "RightAlign", "sa": 13, "hyph": false, "keepall": true, "next": "souhrnn"},
+    "seznam":  {"name": "Seznam jmen", "just": "RightAlign", "sa": 13, "hyph": false},
+    "seznamb": {"name": "Seznam jmen – tučně", "based": "seznam", "style": "Bold"},
+    "vyzva":   {"name": "Zvýraznění", "font": "Urban Grotesk", "size": 14, "lead": 18, "just": "RightAlign", "sb": 13, "sa": 13, "hyph": false, "span": true, "keepall": true},
+    "foto":    {"name": "Foto – autor", "size": 8, "lead": 11, "sb": 6, "sa": 6, "hyph": false},
+    "pozn":    {"name": "Poznámka", "size": 8, "lead": 11, "sb": 13, "sa": 13},
+    "poznr":   {"name": "Poznámka – vpravo", "based": "pozn", "just": "RightAlign", "hyph": false},
+    "pokyn":   {"name": "Pokyn pro grafika", "style": "Bold", "sa": 13, "color": "Pokyn pro grafika (netisknout)", "hyph": false},
+    "toc1":    {"name": "Obsah 1", "style": "Bold", "size": 11, "lead": 13, "span": true, "hyph": false, "lead_tab": true,
+                "tabs": [["RightAlign", "text_width-40"], ["LeftAlign", "text_width-33"], ["RightAlign", "text_width"]]},
+    "toc2":    {"name": "Obsah 2", "based": "toc1", "style": "Regular", "lead_tab": true, "next": "toc1"},
+    "schvaleni": {"name": "Schválení", "just": "RightAlign", "sb": 26, "span": true, "hyph": false},
+    "obalka":  {"name": "Obálka – název", "style": "Bold", "size": 11, "just": "RightAlign", "hyph": false},
+    "tiraz":   {"name": "Tiráž", "just": "RightAlign", "sa": 13, "hyph": false},
+    "tirazb":  {"name": "Tiráž – tučně", "based": "tiraz", "style": "Bold", "sa": 0, "keepnext": 1, "next": "tiraz"},
+    "folio":   {"name": "Folio", "font": "Lipa Agate Low", "size": 9, "lead": 9, "just": "CenterAlign", "hyph": false}
+  },
+  "aliases": {"perexk": "perex", "perexr": "perex", "h3r": "h3", "quote": "perex", "p": "text", "lead": "perex", "ul": "odr", "ol": "cis", "note": "pozn", "caption": "foto"},
+  "character_styles": {
+    "b":     {"name": "Tučné", "style": "Bold"},
+    "i":     {"name": "Kurzíva", "style": "Italic"},
+    "red":   {"name": "Akcent červená", "color": "Akcent červená"},
+    "blue":  {"name": "Akcent modrá", "color": "Akcent modrá"},
+    "sup":   {"name": "Horní index", "position": "OTSuperscript"},
+    "nb":    {"name": "Nezlomit", "nobreak": true},
+    "b+nb":  {"name": "Tučné – nezlomit", "style": "Bold", "nobreak": true},
+    "url":   {"name": "Webová adresa", "no_language": true},
+    "b+url": {"name": "Tučné – webová adresa", "style": "Bold", "no_language": true}
+  },
+  "folio": {"style": "folio", "template": "{blue:/}{red:/} # {blue:/}{red:/}", "placement": "outer-vertical", "offset_mm": 7.8}
+}

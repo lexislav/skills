@@ -1,0 +1,76 @@
+# EPUB details
+
+## Package
+
+```
+mimetype                      "application/epub+zip", first, stored (not compressed), no extra field
+META-INF/container.xml        → OEBPS/content.opf
+OEBPS/content.opf             metadata, manifest, spine
+OEBPS/nav.xhtml               EPUB 3 table of contents (h1/h2) + landmarks
+OEBPS/toc.ncx                 the same for EPUB 2 readers
+OEBPS/css/book.css            generated from styles.json
+OEBPS/text/s01.xhtml …        one file per === story
+OEBPS/text/cover.xhtml        with --cover
+OEBPS/images/cover.jpg        with --cover (properties="cover-image")
+```
+
+- **Metadata:** `dc:identifier` (`--id`, else `urn:uuid:` derived from title + author, so a
+  rebuild is the same book), `dc:title`, one `dc:language` per language used (the document
+  language first), `dc:creator` (`--author`), `dcterms:modified` (now, or
+  `SOURCE_DATE_EPOCH`).
+- **Reproducible:** with `SOURCE_DATE_EPOCH` set, the same input gives the same bytes (zip
+  dates are fixed).
+
+## Paragraph style → CSS
+
+`_base` goes on `body`; every other style becomes `tag.key { … }` with the properties of its
+`based` chain resolved (children win). Sizes are relative to the `_base` size, so the reader's
+font-size setting still works.
+
+| styles.json | CSS |
+|---|---|
+| `font` | `font-family: "Family", serif` (or `sans-serif` when the name looks like a sans) |
+| `style` | `font-weight` (Light 300 … Medium 500 … Bold 700 … Black 900), `font-style: italic` |
+| `size` | `font-size: size/base em` |
+| `lead` | `line-height: lead/size` (unitless) |
+| `just` | `text-align: left/right/center/justify` |
+| `sb`, `sa` | `margin-top`, `margin-bottom` in em of the style's own size |
+| `li`, `fi`, `ri` | `margin-left`, `text-indent`, `margin-right` (in lists `li` becomes the list's `padding-left`, `fi` is dropped – the marker hangs) |
+| `hyph` | `hyphens: auto` / `manual` (with `-webkit-` and `-epub-` prefixes) |
+| `caps`, `track` | `text-transform: uppercase`, `letter-spacing` |
+| `color` | CMYK swatch converted to RGB (override in `epub.colors`) |
+| `keepnext`, `keepall` | `break-after: avoid`, `break-inside: avoid` (+ `page-break-*`) |
+| `start: NextPage` | `break-before: page` |
+| `list`, `bullet` | `<ul>`/`<ol>`; `list-style-type: "•  "` with `disc` as fallback |
+| balance / no_runts | `text-wrap: balance` / `text-wrap: pretty` – the same decision as the IDML (`tagged.wrap`) |
+| `span`, `tabs`, `lead_tab` | ignored |
+
+`body` also gets `orphans: 2; widows: 2`.
+
+## Character style → CSS
+
+`span.key` (`span.b.nb` for `b+nb`): `style`, `font`, `size`, `color` as above; `position`
+superscript/subscript → `vertical-align` + `font-size: 0.7em`; `caps` → uppercase or
+small caps; `nobreak` and the `nb` key → `white-space: nowrap`; `no_language` and the `url` key
+→ `hyphens: none`. Long URLs also get `<wbr/>` after each single `/`.
+
+## The "epub" section of styles.json
+
+```jsonc
+"epub": {
+  "fonts":  {"Urban Grotesk": "\"Urban Grotesk\", \"Helvetica Neue\", Arial, sans-serif"},
+  "colors": {"Accent": "#1a4d8f"},          // instead of the CMYK conversion
+  "toc_title": "Obsah",                     // default: by document language
+  "css": "p.text { text-indent: 1em; }"     // appended to book.css (string or list of lines)
+}
+```
+
+Fonts are not embedded (a licence question for every font); the reader uses the stack.
+
+## Checking
+
+- The tests check the zip structure, well-formed XML, manifest = files, navigation links to
+  existing ids, `lang` attributes, CSS classes, and the typography characters.
+- `epubcheck` (the reference validator, Java) runs in the tests when it is on the PATH or
+  `EPUBCHECK` points to its jar. Install: `brew install epubcheck`, or download the jar from
+  the W3C epubcheck releases.

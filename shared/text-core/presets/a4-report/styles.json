@@ -1,0 +1,53 @@
+{
+  "_comment": "A4 report, one column, serif body (Georgia) + sans headings (Helvetica Neue) – fonts available on any Mac. English style names. Values in pt unless the key ends in _mm.",
+  "document": {
+    "width_mm": 210, "height_mm": 297,
+    "margins_mm": {"top": 20, "bottom": 25, "inside": 25, "outside": 20},
+    "columns": 1, "gutter_mm": 5, "bleed_mm": 3,
+    "baseline_pt": 14,
+    "chars_per_page": 3600,
+    "language": "en"
+  },
+  "fonts": {
+    "Georgia": {"Regular": "Georgia", "Bold": "Georgia-Bold", "Italic": "Georgia-Italic", "Bold Italic": "Georgia-BoldItalic"},
+    "Helvetica Neue": {"Regular": "HelveticaNeue", "Bold": "HelveticaNeue-Bold", "Medium": "HelveticaNeue-Medium"}
+  },
+  "colors": {
+    "Accent": [100, 60, 0, 10],
+    "Note to designer (no print)": [0, 100, 0, 0]
+  },
+  "default_style": "text",
+  "paragraph_styles": {
+    "_base":  {"name": "Base", "font": "Georgia", "style": "Regular", "size": 10.5, "lead": 14, "just": "LeftAlign", "hyph": true},
+    "text":   {"name": "Body", "just": "LeftJustified", "sa": 7},
+    "textr":  {"name": "Body – no space after", "based": "text", "sa": 0},
+    "perex":  {"name": "Lead", "size": 13, "lead": 18, "sa": 14, "hyph": false},
+    "h1":     {"name": "Heading 1", "font": "Helvetica Neue", "style": "Bold", "size": 24, "lead": 28, "sa": 14, "hyph": false, "keepnext": 3, "keepall": true, "next": "perex"},
+    "h2":     {"name": "Heading 2", "font": "Helvetica Neue", "style": "Bold", "size": 15, "lead": 18, "sb": 14, "sa": 7, "hyph": false, "keepnext": 3, "keepall": true, "next": "text", "color": "Accent"},
+    "h3":     {"name": "Heading 3", "font": "Helvetica Neue", "style": "Medium", "size": 10.5, "lead": 14, "sb": 7, "hyph": false, "keepnext": 2, "keepall": true, "next": "text"},
+    "odr":    {"name": "Bullet", "li": 14, "fi": -14, "list": "bullet", "bullet": "•"},
+    "odrk":   {"name": "Bullet – last", "based": "odr", "sa": 7},
+    "cis":    {"name": "Numbered", "li": 14, "fi": -14, "list": "number"},
+    "cisk":   {"name": "Numbered – last", "based": "cis", "sa": 7},
+    "quote":  {"name": "Quote", "style": "Italic", "li": 28, "ri": 28, "sb": 7, "sa": 7, "hyph": false},
+    "pozn":   {"name": "Note", "font": "Helvetica Neue", "size": 8, "lead": 11, "sb": 7, "sa": 7},
+    "foto":   {"name": "Caption", "font": "Helvetica Neue", "size": 8, "lead": 11, "sb": 4, "sa": 7, "hyph": false},
+    "pokyn":  {"name": "Note to designer", "font": "Helvetica Neue", "style": "Bold", "sa": 7, "color": "Note to designer (no print)", "hyph": false},
+    "toc1":   {"name": "Contents 1", "font": "Helvetica Neue", "style": "Bold", "hyph": false, "lead_tab": true, "tabs": [["RightAlign", "text_width"]]},
+    "toc2":   {"name": "Contents 2", "based": "toc1", "font": "Georgia", "style": "Regular", "li": 14, "next": "toc1"},
+    "tiraz":  {"name": "Imprint", "size": 8.5, "lead": 12, "sa": 7, "hyph": false},
+    "folio":  {"name": "Folio", "font": "Helvetica Neue", "size": 8, "lead": 10, "just": "LeftAlign", "hyph": false}
+  },
+  "aliases": {"p": "text", "lead": "perex", "ul": "odr", "ol": "cis", "note": "pozn", "caption": "foto"},
+  "character_styles": {
+    "b":     {"name": "Bold", "style": "Bold"},
+    "i":     {"name": "Italic", "style": "Italic"},
+    "accent": {"name": "Accent", "color": "Accent"},
+    "sup":   {"name": "Superscript", "position": "OTSuperscript"},
+    "nb":    {"name": "No break", "nobreak": true},
+    "b+nb":  {"name": "Bold – no break", "style": "Bold", "nobreak": true},
+    "url":   {"name": "Web address", "no_language": true},
+    "b+url": {"name": "Bold – web address", "style": "Bold", "no_language": true}
+  },
+  "folio": {"style": "folio", "template": "#", "placement": "bottom-outside", "offset_mm": 10}
+}

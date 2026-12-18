@@ -23,13 +23,6 @@ SKILL = HERE.parent
 sys.path.insert(0, str(HERE))
 
 
-def is_tagged(path):
-    if path.suffix.lower() != ".txt":
-        return False
-    lines = [x for x in path.read_text(encoding="utf-8").splitlines() if x.strip() and not x.startswith("#")]
-    return bool(lines) and all(x.startswith(("@", "=== ")) for x in lines)
-
-
 def styles_path(a):
     if a.styles:
         return Path(a.styles)
@@ -47,7 +40,8 @@ def cmd_build(a):
     src = Path(a.source)
     out = Path(a.out or src.with_suffix(".idml"))
     text = src
-    if not is_tagged(src):
+    import tagged
+    if not tagged.is_tagged(src):
         import extract
         draft = out.with_name(out.stem + ".draft.txt")
         sys.argv = ["extract.py", str(src), "-o", str(draft)] + (["--pages", a.pages] if a.pages else []) \

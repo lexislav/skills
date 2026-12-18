@@ -1,6 +1,7 @@
-# Bilingual sample (cs + de + en), fictional text. Build:
-#   python3 scripts/build_idml.py examples/bilingual/text.txt presets/a4-report/styles.json --lang cs -o /tmp/bilingual.idml
-# The document language is Czech; stories with lang= get their own rules and AppliedLanguage.
+# Bilingual sample (cs + de + en), fictional text. Build from the skill folder:
+#   python3 scripts/idml_publisher.py build examples/bilingual/text.txt --lang cs -o /tmp/bilingual.idml
+#   python3 scripts/epub_publisher.py build examples/bilingual/text.txt --lang cs -o /tmp/bilingual.epub
+# The document language is Czech; stories with lang= get their own rules and language.
 
 === 01 Česky | cols=1
 @h1 Příkladová krajina – výroční zpráva o obnově drobných památek

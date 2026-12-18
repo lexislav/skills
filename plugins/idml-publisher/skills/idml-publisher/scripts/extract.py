@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Turn a source document into a DRAFT tagged text for build_idml.py.
+Turn a source document into a DRAFT tagged text (the input of every publisher skill).
 
   python3 extract.py SOURCE.pdf|.docx|.md|.txt [-o draft.txt] [--pages 1-28]
 

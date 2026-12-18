@@ -59,3 +59,11 @@ Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md
   a test checks it reads every language file exactly like `tomllib`. CI runs Python 3.12 and 3.9 in Docker containers (`python:3.x-slim`): GitHub's Ubuntu runner no longer offers 3.9, and the macOS runner sat in the queue until it was cancelled.
 - **Portability check.** Copy the skill folder somewhere else, then run
   `env -i PATH=/usr/bin:/bin /usr/bin/python3 -I scripts/idml_publisher.py test`.
+
+## 2026-12 – shared text core (with epub-publisher)
+
+- The tagged-text reader, the inline-tag parser and the balance / no-runts decision moved
+  from `build_idml.py` into a shared `scripts/tagged.py`. The typography engine, language
+  files, extractor, presets and examples are now copies of `shared/text-core/` in the
+  repository (kept in sync by `tools/sync_shared.py`, checked in CI). The IDML output of all
+  examples stayed byte-identical.

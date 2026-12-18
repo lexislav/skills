@@ -11,6 +11,11 @@
       "name": "idml-publisher",
       "source": "./plugins/idml-publisher",
       "description": "Turn source documents into InDesign/Affinity IDML files with clean structure, paragraph and character styles, and language-specific typography rules."
+    },
+    {
+      "name": "epub-publisher",
+      "source": "./plugins/epub-publisher",
+      "description": "Turn source documents or idml-publisher's tagged text into a valid EPUB 3 e-book with CSS from the same styles, a table of contents from the headings, and language-specific typography."
     }
   ]
 }

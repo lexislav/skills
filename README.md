@@ -26,8 +26,9 @@ it makes the agent do a recurring job *your* way, every time:
 | Plugin | Use it when you want to… |
 |---|---|
 | [**idml-publisher**](plugins/idml-publisher/README.md) | turn a PDF, Word document, Markdown or plain text into an InDesign/Affinity file (IDML). You get clean paragraphs, real paragraph and character styles, correct typography for the language (17 languages, with detailed rules for Czech) and balanced headings. |
+| [**epub-publisher**](plugins/epub-publisher/README.md) | turn the same sources, or the reviewed text of an IDML job, into an EPUB 3 e-book. You get one chapter per story, a table of contents from the headings, CSS generated from the same styles, and the same language typography as in print. |
 
-More will follow (planned: EPUB and print-PDF publishers that share the text-preparation core).
+More will follow (planned: a print-PDF publisher that shares the same text core).
 
 ## Install
 
@@ -36,6 +37,7 @@ More will follow (planned: EPUB and print-PDF publishers that share the text-pre
 ```
 /plugin marketplace add lexislav/skills
 /plugin install idml-publisher@lexislav
+/plugin install epub-publisher@lexislav
 ```
 
 Restart Claude Code if it asks you to. Then ask in plain words, for example:
@@ -57,6 +59,7 @@ Clone the repository once, then link the skill folder into your agent's skills f
 ```bash
 git clone https://github.com/lexislav/skills.git ~/skills
 ln -s ~/skills/plugins/idml-publisher/skills/idml-publisher ~/.codex/skills/idml-publisher
+ln -s ~/skills/plugins/epub-publisher/skills/epub-publisher ~/.codex/skills/epub-publisher
 ```
 
 `git pull` in `~/skills` then updates every agent that links to it.
@@ -84,9 +87,10 @@ Optional extras depend on the environment:
 
 | | Claude Code | other agents |
 |---|---|---|
-| Building the IDML, typography, tests | ✔ | ✔ |
+| Building the IDML or EPUB, typography, tests | ✔ | ✔ |
 | Install and update as a plugin | ✔ | by hand (`git pull`) |
 | Visual check of the result in Affinity | ✔ with the Affinity connector | only with a similar connector; otherwise the user checks |
+| EPUB validation with epubcheck | ✔ when it is installed | ✔ when it is installed |
 
 ## Repository layout
 
@@ -99,6 +103,9 @@ plugins/
     skills/idml-publisher/
       SKILL.md                         for Claude: when to use it and the workflow
       scripts/  references/  languages/  presets/  examples/  tests/
+  epub-publisher/                      the same layout
+shared/text-core/                      code and data shared by the publisher skills (the original)
+tools/sync_shared.py                   copies shared/text-core/ into the skills; --check in CI
 .github/workflows/test.yml             runs every skill's tests on each push
 ```
 
@@ -121,6 +128,15 @@ Keep skills agent-neutral:
 - **Logic in scripts with tests,** not in the instructions.
 - **No tool names in `SKILL.md`.** Describe what to do ("if you can render the page…"), and
   make tool-specific steps optional.
+
+### Shared code
+
+The publisher skills share their text core (typography, language rules, the tagged-text
+reader, the extractor, presets, examples). It lives once in `shared/text-core/` and is
+**copied** into each skill, because a skill folder must work on its own when it is copied
+into an agent's skills folder. Edit the files in `shared/text-core/`, then run
+`python3 tools/sync_shared.py`; CI fails when a copy differs. Details:
+[shared/README.md](shared/README.md).
 
 ### Improving a skill
 

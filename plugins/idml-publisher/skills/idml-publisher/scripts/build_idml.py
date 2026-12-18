@@ -21,13 +21,14 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import tagged  # noqa: E402
 import typography  # noqa: E402
 
 DOM = "18.0"
 NS = 'xmlns:idPkg="http://ns.adobe.com/AdobeInDesign/idml/1.0/packaging"'
 HDR = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
 MM = 72 / 25.4
-LSEP, ZWSP = "\u2028", "\u200b"
+LSEP, ZWSP = tagged.LSEP, "\u200b"
 NOCS = "CharacterStyle/$ID/[No character style]"
 
 
@@ -110,45 +111,11 @@ class Doc:
 
 # ---------------------------------------------------------------- source
 def parse_source(path, doc):
-    stories, cur = [], None
-    for n, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
-        line = raw.rstrip()
-        if not line or line.startswith("#"):
-            continue
-        if line.startswith("=== "):
-            head, _, opts = line[4:].partition("|")
-            o = dict(kv.split("=", 1) for kv in opts.split())
-            cur = {"name": head.strip(), "opts": o, "paras": []}
-            stories.append(cur)
-            continue
-        m = re.match(r"@([\w-]+)\s+(.*)$", line)
-        if not m or cur is None:
-            sys.exit(f"line {n}: unknown format: {line!r}")
-        key = doc.aliases.get(m.group(1), m.group(1))
-        if key not in doc.ps and key.endswith("k") and key[:-1] in doc.ps:
-            key = key[:-1]                    # e.g. odrk → odr when the preset has no "last item" style
-        if key not in doc.ps:
-            sys.exit(f"line {n}: unknown paragraph style @{m.group(1)}")
-        cur["paras"].append((key, m.group(2), n))
-    return stories
+    return tagged.read(path, doc.ps, doc.aliases)
 
 
 def parse_inline(text, doc, typo=None):
-    keys = "|".join(re.escape(k) for k in doc.cs if "+" not in k)
-    text = text.replace("<br>", LSEP).replace("<tab>", "\t")
-    if typo:
-        text = typo.normalize(text)
-    chars, flags, stack, i = [], [], [], 0
-    while i < len(text):
-        m = re.match(r"\{(" + keys + "):", text[i:])
-        if m:
-            stack.append(m.group(1)); i += m.end(); continue
-        if text[i] == "}" and stack:
-            stack.pop(); i += 1; continue
-        chars.append(text[i]); flags.append(frozenset(stack)); i += 1
-    if stack:
-        raise ValueError(f"unclosed tag in: {text}")
-    return "".join(chars), flags
+    return tagged.parse_inline(text, doc.cs, typo)
 
 
 def pick_cstyle(flags, doc):
@@ -161,15 +128,7 @@ def pick_cstyle(flags, doc):
 
 
 def build_runs(text, doc, typo=None):
-    plain, flags = parse_inline(text, doc, typo)
-    if typo:
-        plain2, spans = typo.apply(plain)
-        assert len(plain2) == len(plain)
-        flags = list(flags)
-        for a, b, kind in spans:
-            for k in range(a, b):
-                flags[k] = flags[k] | {kind}
-        plain = plain2
+    plain, flags = tagged.char_flags(text, doc.cs, typo)
     runs = []
     for k, ch in enumerate(plain):
         f = flags[k]
@@ -184,38 +143,20 @@ def build_runs(text, doc, typo=None):
 
 
 # ---------------------------------------------------------------- resources
-BALANCE_KEYS = re.compile(r"^(h\d|perex|quote|vyzva|foto|caption|obalka)")
-LIST_KEYS = re.compile(r"^(odr|cis|ul|ol)")
 RUNT_GREP = r"(?<=\s)\S{1,12}\s\S{1,12}[[:punct:]]*$"   # last two short words stay together
 
 
 def eff(doc, key, prop, default=None):
     """Effective value of a style property, following "based" up to _base."""
-    seen = set()
-    while key and key not in seen:
-        seen.add(key)
-        p = doc.ps[key]
-        if prop in p:
-            return p[prop]
-        key = p.get("based", "_base" if key != "_base" else None)
-    return default
+    return tagged.effective(doc.ps, key, prop, default)
 
 
 def wrap_settings(key, doc):
-    """Balanced text (web: text-wrap balance / pretty) as InDesign settings.
-    balance  → Balance Ragged Lines; default on for headings, lead, quotes, captions
-    no_runts → GREP style keeping the last two words together; default on for justified
-               text and lists. Both can be set per style in styles.json."""
-    if key == "_base":
-        return False, False
-    just = eff(doc, key, "just", "LeftAlign")
-    justified = "Justified" in just
-    balance = doc.ps[key].get("balance", bool(BALANCE_KEYS.match(key)) and not justified
-                              and not doc.ps[key].get("list"))
-    if balance and justified:
-        doc.warnings.append(f"@{key}: balance has no effect on a justified style – not written")
-        balance = False
-    runts = doc.ps[key].get("no_runts", justified or bool(LIST_KEYS.match(key)) or bool(doc.ps[key].get("list")))
+    """Balanced text as InDesign settings (Balance Ragged Lines, no-runt GREP style);
+    the decision is shared with the other outputs, see tagged.wrap."""
+    balance, runts, warning = tagged.wrap(doc.ps, key)
+    if warning:
+        doc.warnings.append(warning)
     return balance, runts
 
 

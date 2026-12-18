@@ -123,6 +123,10 @@ When the user gives you typesetting rules for a language, whether new or a corre
    edit the old example unless the user says the old behaviour was wrong.
 3. Show the user the rule, its examples and the test result.
 
+In the source repository the language files and the shared scripts are copies of
+`shared/text-core/`; change them there and run `tools/sync_shared.py`, so every skill that
+shares them (also epub-publisher) gets the change.
+
 What the rules do and what to check by eye per language: `references/typography.md`. The rule
 file format and how to start a new language: `references/language-packs.md`. A blank pack to
 copy is in `languages/_template/`.
