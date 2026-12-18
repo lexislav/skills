@@ -110,3 +110,4 @@ than `@img` lines and the cover.
 - **0.1** – first version: EPUB 3 from tagged text or a raw source, CSS from styles.json,
   nav + NCX, cover, `@img` images, accessibility metadata, e-book overrides for print styles,
   per-story language, balanced text, shared text core with idml-publisher.
+- **0.1.1** – the language-rule guide (`typography.md`) and the text format (`tagged-text.md`) are shared by all three publisher skills; the EPUB-only notes moved to `epub.md`.

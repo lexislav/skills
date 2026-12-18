@@ -130,3 +130,4 @@ The same presets as idml-publisher:
 
 - **0.1** – first version: print and screen targets, TrimBox/BleedBox, crop marks, balanced
   columns, TOC from headings, PDF/UA + PDF/A for screen, reports, tests.
+- **0.1.1** – the language-rule guide (`typography.md`) and the text format (`tagged-text.md`) are shared by all three publisher skills; PDF-only options moved to `pdf-options.md`.

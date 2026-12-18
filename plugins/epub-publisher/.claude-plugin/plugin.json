@@ -1,10 +1,17 @@
 {
   "name": "epub-publisher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn source documents (PDF, DOCX, Markdown, text) or the tagged text of idml-publisher into a valid EPUB 3 – one chapter per story, a table of contents from the headings, CSS generated from the same styles file, balanced text, and typography for 17 languages (detailed Czech rules).",
   "author": {
     "name": "Lexislav"
   },
   "license": "MIT",
-  "keywords": ["epub", "ebook", "epub3", "typography", "publishing", "czech"]
+  "keywords": [
+    "epub",
+    "ebook",
+    "epub3",
+    "typography",
+    "publishing",
+    "czech"
+  ]
 }

@@ -1,10 +1,18 @@
 {
   "name": "idml-publisher",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Turn source documents (PDF, DOCX, Markdown, text) into InDesign/Affinity IDML files with clean paragraphs, paragraph and character styles, typography for 17 languages (detailed Czech rules) and balanced headings.",
   "author": {
     "name": "Lexislav"
   },
   "license": "MIT",
-  "keywords": ["indesign", "idml", "affinity", "typesetting", "typography", "publishing", "czech"]
+  "keywords": [
+    "indesign",
+    "idml",
+    "affinity",
+    "typesetting",
+    "typography",
+    "publishing",
+    "czech"
+  ]
 }

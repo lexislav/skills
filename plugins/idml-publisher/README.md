@@ -195,3 +195,4 @@ python3 scripts/test_languages.py cs         # Czech examples, readable output
 - **0.2** – multilingual typography (17 languages), per-story language, balanced text, unit
   tests.
 - **0.1** – first version: Czech typography, PDF/DOCX/Markdown input, two presets.
+- **0.3.1** – the language-rule guide (`typography.md`) and the text format (`tagged-text.md`) are shared by all three publisher skills; the IDML-only notes moved to `idml-notes.md`.

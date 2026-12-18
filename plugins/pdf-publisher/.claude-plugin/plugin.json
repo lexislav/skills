@@ -1,10 +1,19 @@
 {
   "name": "pdf-publisher",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Turn source documents (PDF, DOCX, Markdown, text) or the tagged text of idml-publisher into a finished PDF with Typst – print (bleed, crop marks, TrimBox/BleedBox, CMYK) or screen (RGB, links, bookmarks, PDF/UA + PDF/A) – with the job's paragraph styles and typography for 17 languages (detailed Czech rules).",
   "author": {
     "name": "Lexislav"
   },
   "license": "MIT",
-  "keywords": ["pdf", "print", "typst", "typesetting", "typography", "publishing", "czech", "pdf-ua"]
+  "keywords": [
+    "pdf",
+    "print",
+    "typst",
+    "typesetting",
+    "typography",
+    "publishing",
+    "czech",
+    "pdf-ua"
+  ]
 }
