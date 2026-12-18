@@ -29,9 +29,16 @@ jobs:
         if: matrix.image == 'python:3.12-slim'
         run: |
           python - <<'PY'
-          import io, lzma, tarfile, urllib.request
+          import hashlib, io, lzma, sys, tarfile, urllib.request
           url = "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz"
-          data = lzma.decompress(urllib.request.urlopen(url).read())
+          # SHA-256 of that file as GitHub lists it for the v0.15.1 release asset ("digest");
+          # the same value was computed from a download on 2026-12-18
+          want = "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c"
+          raw = urllib.request.urlopen(url).read()
+          got = hashlib.sha256(raw).hexdigest()
+          if got != want:
+              sys.exit(f"typst download: SHA-256 {got}, expected {want}")
+          data = lzma.decompress(raw)
           with tarfile.open(fileobj=io.BytesIO(data)) as t:
               m = next(x for x in t.getmembers() if x.name.endswith("/typst"))
               m.name = "typst"
