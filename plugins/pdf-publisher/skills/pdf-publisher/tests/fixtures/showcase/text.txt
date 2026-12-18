@@ -1,0 +1,46 @@
+# Showcase for the PDF output: cover, TOC, dense two-column text with spanning headings,
+# lists, numbered list, quote, notes, a second language. Fictional text. Works with both presets.
+
+=== 00 Obálka | master=none cols=1 valign=bottom
+@h1 Příkladová krajina<br>Výroční zpráva 2025
+@perex Spolek pro obnovu drobných památek v krajině
+
+=== 01 Obsah | cols=1 toc=2
+@h1 Obsah
+
+=== 02 Slovo úvodem
+@h1 Slovo úvodem
+@perex Rok 2025 byl pro spolek Příkladová krajina, z. s. rokem, kdy se z malé iniciativy stala organizace s vlastní kanceláří, stálými dobrovolníky a plánem na deset let dopředu.
+@text Vážení přátelé, když jsme před pěti lety opravovali první křížek u cesty do Lipové, netušili jsme, kolik lidí se k nám přidá. Letos s námi v terénu strávilo 1840 hodin celkem 96 dobrovolníků a do sbírky přispělo 312 dárců. Bez nich by žádná z oprav nebyla možná.
+@text Nejvíc nás potěšilo, že se do péče o památky zapojily i místní školy. Děti z 5. třídy základní školy v Lipové si „adoptovaly“ studánku u lesa a každý měsíc ji chodí čistit. Takové příběhy jsou pro nás důležitější než čísla v tabulkách – i když i ta jsou letos dobrá.
+@text Celkové příjmy spolku dosáhly 1254300 Kč, z toho 62 % tvořily dary jednotlivců. Grant kraje ve výši 2 mil. Kč nám umožnil opravit kapli sv. Anny, o které píšeme na straně 4. Podrobné hospodaření najdete na konci zprávy a na webu www.priklad.cz.
+@text {i:Jana Nováková, předsedkyně spolku}
+
+=== 03 Projekty
+@h1 Projekty
+@perex Opravili jsme 14 křížků, 3 kapličky a jednu studánku. Každou opravu jsme konzultovali s památkáři a s vlastníky pozemků.
+@h2 Kaple sv. Anny
+@text Kaple stojí na návrší nad obcí od roku 1782. Při prohlídce v březnu jsme zjistili, že krov napadl dřevokazný hmyz a že voda zatéká do zdiva v severním rohu. Oprava proběhla od 1. dubna do 30. září 2025 pod vedením Ing. Petra Svobody z firmy Tesařství Svoboda s. r. o.
+@text Nejdříve jsme odkryli střechu a vyměnili tři krokve a pozednici. Původní trámy, které šlo zachránit, jsme ošetřili a ponechali na místě. Na novou střechu jsme použili 120 m2 štípaného modřínového šindele a 2 t vápna na opravu omítek.
+@h3 Co se podařilo
+@odr výměna krovu a nová šindelová střecha,
+@odr odvodnění severní stěny a nová drenáž v délce 18 m,
+@odr oprava omítek vápennou maltou podle původní receptury,
+@odrk restaurování dvou obrazů křížové cesty.
+@text Na opravu přispěla obec částkou 180000 Kč a kraj grantem ve výši 1,2 mil. Kč. Zbytek nákladů pokryly dary a výtěžek benefičního koncertu, který se konal 14. září v kostele sv. Jakuba. Koncert navštívilo přes 200 lidí a vybralo se 86400 Kč.
+@quote „Takovou střechu jsme nedělali od roku 1998. Šindel se dnes skoro nevidí, a přitom vydrží padesát let.“
+@text Slavnostní požehnání kaple proběhlo v neděli 5. října za účasti starosty obce, památkářů a desítek dobrovolníků. Kaple je nyní znovu otevřená pro veřejnost každou první neděli v měsíci od 14 do 17 hodin.
+@h2 Studánka u Lipové
+@text Studánka u Lipové je zmíněná už v kronice z roku 1868. Za posledních třicet let ale zarostla a pramen se ztrácel v bahně. S žáky místní školy jsme ji vyčistili, osadili novou kamennou skruž a postavili malou stříšku.
+@cis vyčištění pramene a odvodnění okolí,
+@cis nová kamenná skruž z místního pískovce,
+@cisk informační tabule o historii místa.
+@text Celý projekt stál 48500 Kč. Polovinu nákladů pokryl příspěvek Nadace Příkladná krajina, zbytek uhradili dárci. Plnou zprávu o projektu najdete na https://www.priklad.cz/projekty/studanka-u-lipove-zaverecna-zprava-2025.
+@h2 Drobné památky v krajině
+@text Kromě velkých oprav jsme se letos věnovali i drobným památkám, které by jinak zmizely: kamenným křížkům u cest, božím mukám a hraničním kamenům. Celkem jsme opravili 14 křížků. U každého jsme nejdříve zjistili vlastníka pozemku a požádali o souhlas, pak jsme s restaurátorem připravili postup opravy.
+@text Nejtěžší byla oprava křížku na rozcestí u Horní Lhoty, jehož podstavec se rozpadl na tři části. Restaurátorka MgA. Eva Dvořáková kameny slepila, doplnila chybějící části umělým kamenem a křížek znovu usadila na nový základ. Celá oprava trvala šest týdnů.
+@pozn Seznam všech opravených památek s fotografiemi a souřadnicemi najdete v příloze na webu spolku.
+
+=== 04 Summary | cols=1 lang=en
+@h2 Summary in English
+@text In 2025 the association Příkladová krajina repaired 14 wayside crosses, 3 chapels and one spring. The total income was 1254300 CZK, 62 % of it from individual donors. The carpenter said: "We haven't built a roof like this since 1998..." Read more at www.priklad.cz or write to info@priklad.cz.

@@ -1,0 +1,55 @@
+# Template for a new language pack. Copy this folder to languages/<code>/
+# (code = ISO 639-1, e.g. sk, pl, de, en), fill it in and run:
+#     python3 scripts/test_languages.py <code>
+#
+# Notation in examples:  ~ = no-break space (U+00A0)   ^ = fixed no-break space (U+202F)
+# Regexes are Python `re` syntax in TOML literal strings ('...', no escaping needed).
+# {{NAME}} inside a pattern is replaced by the value from [vars].
+
+[meta]
+name = "Language name"
+indesign_language = "$ID/English: USA"   # see references/language-packs.md for the list
+standard = ""                            # the norm or style guide the rules follow
+
+[vars]
+LOW = "a-z"
+UP = "A-Z"
+
+# Length-changing clean-ups before the text is parsed: quotes, dashes, ellipsis.
+[[normalize]]
+id = "ellipsis"
+description = "Three dots become an ellipsis character."
+pattern = '\.\.\.'
+replace = "…"
+examples = [["wait...", "wait…"]]
+
+# No-break spaces. group = which capture group's spaces change (0 = whole match).
+# char = "nbsp" (~, flexible) or "fixed" (^, fixed width).
+# examples = [input, expected]; counter = texts this rule alone must NOT match.
+[[rule]]
+id = "number-unit"
+description = "Number and unit stay together."
+pattern = '(?<=\d)( )(?=(?:%|kg|km|m)\b)'
+examples = [["15 kg", "15~kg"]]
+counter = ["15 kids"]
+
+# Text that must never break (gets the No Break character style).
+# examples = [input, text that must be one span]
+[[nobreak]]
+id = "email"
+pattern = '[\w.\-]+@[\w\-]+(?:\.[\w\-]+)+'
+examples = [["write to info@example.com.", "info@example.com"]]
+
+# Web addresses: short ones never break, long ones may wrap after "/".
+[url]
+pattern = '(?:https?://)?www\.[^\s,()]+|https?://[^\s,()]+'
+short = 32
+trim = ".:;"
+examples = [["see www.example.com.", "www.example.com", "nb"]]
+
+# Warnings in the build report for places the rules probably missed.
+[[check]]
+id = "double-space"
+message = "double space"
+pattern = '\S {2,}\S'
+examples = ["a  b"]
