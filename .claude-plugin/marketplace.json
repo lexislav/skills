@@ -1,0 +1,16 @@
+{
+  "name": "lexislav",
+  "owner": {
+    "name": "Lexislav"
+  },
+  "metadata": {
+    "description": "Skills for Claude Code by Lexislav – typesetting, publishing and design workflows."
+  },
+  "plugins": [
+    {
+      "name": "idml-publisher",
+      "source": "./plugins/idml-publisher",
+      "description": "Turn source documents into InDesign/Affinity IDML files with clean structure, paragraph and character styles, and language-specific typography rules."
+    }
+  ]
+}

@@ -1,0 +1,298 @@
+# Czech typography – ČSN 01 6910 and common Czech typesetting practice.
+#
+# Notation in examples:  ~ = no-break space (U+00A0)   ^ = fixed no-break space (U+202F)
+# Every example is a test: run  python3 scripts/test_languages.py cs
+# Rules run in order over the ORIGINAL text; a later rule can override the character
+# an earlier one chose (e.g. thousands get ^ even if another rule set ~).
+
+[meta]
+name = "Čeština"
+indesign_language = "$ID/Czech"
+standard = "ČSN 01 6910"
+
+[vars]
+LOW = "a-záčďéěíňóřšťúůýž"
+UP = "A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ"
+MONTHS = "ledna|února|března|dubna|května|června|července|srpna|září|října|listopadu|prosince"
+ABBR = "sv|č|tj|tzv|např|Mgr|Ing|PhDr|RNDr|MUDr|JUDr|MVDr|PaedDr|ThDr|Dr|dr|doc|Doc|prof|Prof|arch|Akad|akad|spol|Bc|BcA|MgA|Mr|odst|písm|str|obr|tab|kap"
+UNITS = "Kč|€|EUR|CZK|USD|%|‰|°C|kg|g|t|km|m|m2|m²|cm|mm|ha|l|ml|tis\\.|mil\\.|mld\\.|Sb\\.|let|ks|h|min"
+
+# ------------------------------------------------------------------ normalize
+# Length-changing clean-ups, run before inline markup is parsed.
+
+[[normalize]]
+id = "ellipsis"
+description = "Three dots become an ellipsis character."
+pattern = '\.\.\.'
+replace = "…"
+examples = [["a tak dále...", "a tak dále…"]]
+
+[[normalize]]
+id = "quotes"
+description = "Straight double quotes become Czech „low-high“ quotes."
+pattern = '"([^"]*)"'
+replace = "„\\1“"
+examples = [['řekl "ano" a odešel', "řekl „ano“ a odešel"]]
+
+[[normalize]]
+id = "quotes-english-close"
+description = "English closing quote ” used after Czech „ becomes “."
+pattern = '(„[^”“]*)”'
+replace = "\\1“"
+examples = [["„ano”", "„ano“"]]
+
+[[normalize]]
+id = "en-dash"
+description = "A hyphen with spaces around it is a dash: en dash."
+pattern = '(?<=\S) - (?=\S)'
+replace = " – "
+examples = [["nadace - fond", "nadace – fond"]]
+
+[[normalize]]
+id = "number-range"
+description = "Range between numbers uses an en dash without spaces."
+pattern = '(?<=\d)-(?=\d{1,4}\b)(?!\d+/)'
+replace = "–"
+examples = [["v letech 2019-2025", "v letech 2019–2025"], ["str. 12-15", "str. 12–15"]]
+
+# ------------------------------------------------------------------ rules
+# pattern  regex; group = which group's spaces become no-break (0 = whole match)
+# char     "nbsp" (~) or "fixed" (^)
+# counter  texts this rule alone must not match
+
+[[rule]]
+id = "one-letter-words"
+description = "One-letter prepositions and conjunctions (k s v z o u a i) must not end a line."
+pattern = '(?:^|(?<=[\s(„  ]))[KkSsVvZzOoUuAaIi]( )'
+examples = [
+  ["v roce", "v~roce"],
+  ["Praha a Brno", "Praha a~Brno"],
+  ["k nám s dětmi", "k~nám s~dětmi"],
+  ["(v Praze)", "(v~Praze)"],
+  ["„A pak?“", "„A~pak?“"],
+]
+counter = ["Vitamín", "pan Novák"]
+
+[[rule]]
+id = "thousands"
+description = "Thousands separator is a fixed no-break space."
+pattern = '(?<=\d)( )(?=\d{3}(?!\d))'
+char = "fixed"
+examples = [["31 234 130", "31^234^130"], ["1 500 lidí", "1^500~lidí"]]
+
+[[rule]]
+id = "postcode"
+description = "Postcode 110 00 stays together."
+pattern = '\b\d{3}( )\d{2}\b'
+examples = [["110 00 Praha 1", "110~00 Praha~1"]]
+
+[[rule]]
+id = "company-id"
+description = "IČO 006 76 187 stays together, with the flexible no-break space."
+pattern = '\b\d{3} \d{2} \d{3}\b'
+group = 0
+examples = [["IČO 006 76 187", "IČO 006~76~187"]]
+
+[[rule]]
+id = "number-unit"
+description = "Number and its unit, currency or percent stay on one line."
+pattern = '(?<=\d)( )(?=(?:{{UNITS}})(?![\w{{LOW}}]))'
+examples = [
+  ["2 500 Kč", "2^500~Kč"],
+  ["15 %", "15~%"],
+  ["120 m2", "120~m2"],
+  ["zákon č. 89/2012 Sb.", "zákon č.~89/2012~Sb."],
+]
+counter = ["5 mladých", "10 mil"]
+
+[[rule]]
+id = "amount-word-currency"
+description = "tis. / mil. / mld. stay with the currency: 3 mil. Kč."
+pattern = '(?<=\b(?:tis|mil|mld)\.)( )(?=(?:Kč|EUR|€|CZK|USD)\b)'
+examples = [["3 mil. Kč", "3~mil.~Kč"], ["1,5 mld. EUR", "1,5~mld.~EUR"]]
+
+[[rule]]
+id = "date-numeric"
+description = "Numeric date 31. 12. 2025 – keep day and month together, and the year with them."
+pattern = '\b\d{1,2}\.( )\d{1,2}\.( )(?=\d{4}|[{{LOW}}])'
+group = 0
+examples = [["k 31. 12. 2025", "k~31.~12.~2025"], ["k 31. 12. daného roku", "k~31.~12.~daného roku"]]
+
+[[rule]]
+id = "date-numeric-no-year"
+description = "Numeric date without year: 24. 12."
+pattern = '\b\d{1,2}\.( )\d{1,2}\.(?= )'
+# note: the ordinal rule also glues "12." to a following word
+examples = [["do 24. 12. Pak", "do 24.~12.~Pak"]]
+
+[[rule]]
+id = "date-month-year"
+description = "25. dubna 2021 – day, month name and year stay together."
+pattern = '\b\d{1,2}\.( )(?:{{MONTHS}})( )(?=\d{4})'
+group = 0
+examples = [["25. dubna 2021", "25.~dubna~2021"]]
+
+[[rule]]
+id = "date-month"
+description = "25. dubna – day and month name stay together."
+pattern = '\b\d{1,2}\.( )(?=(?:{{MONTHS}})\b)'
+examples = [["od 1. září", "od 1.~září"]]
+
+[[rule]]
+id = "ordinal"
+description = "Ordinal number and the next word: 29. ročník, 4. etapa."
+pattern = '(?<![\d.])\d{1,3}\.( )(?=\w)'
+examples = [["29. ročník", "29.~ročník"], ["4. etapa", "4.~etapa"]]
+
+[[rule]]
+id = "roman-ordinal"
+description = "Roman ordinal and the next word: II. etapa."
+pattern = '\b[IVX]{1,4}\.( )(?=[{{LOW}}])'
+examples = [["II. etapa", "II.~etapa"]]
+
+[[rule]]
+id = "abbreviation"
+description = "Abbreviations and academic titles stay with the next word: Ing. Novák, tzv. fond."
+pattern = '(?<![\w.])(?:{{ABBR}})\.( )(?=\S)'
+examples = [["Ing. Jan Novák", "Ing.~Jan Novák"], ["tzv. fond", "tzv.~fond"], ["např. památky", "např.~památky"]]
+
+[[rule]]
+id = "legal-as"
+description = "Legal forms a. s., z. s., v. s."
+pattern = '\b[azv]\.( )s\.'
+examples = [["ČEZ, a. s.", "ČEZ, a.~s."], ["spolek, z. s.", "spolek, z.~s."]]
+
+[[rule]]
+id = "legal-sro"
+description = "Legal form s. r. o."
+pattern = '\bs\.( )r\.( )o\.'
+group = 0
+examples = [["Firma s. r. o.", "Firma s.~r.~o."]]
+
+[[rule]]
+id = "legal-spol"
+description = "spol. s r. o."
+pattern = '\br\.( )o\.'
+examples = [["Firma spol. s r. o.", "Firma spol.~s~r.~o."]]
+
+[[rule]]
+id = "legal-vos"
+description = "Legal form v. o. s."
+pattern = '\bv\.( )o\.( )s\.'
+group = 0
+examples = [["Firma v. o. s.", "Firma v.~o.~s."]]
+
+[[rule]]
+id = "honoris-causa"
+description = "Dr. h. c."
+pattern = '\b[Dd]r\.( )h\.( )c\.'
+group = 0
+examples = [["Dr. h. c. Havel", "Dr.~h.~c. Havel"]]
+
+[[rule]]
+id = "initial"
+description = "Initial stays with the surname: Ivan M. Havel."
+pattern = '(?<![\w.])[{{UP}}]\.( )(?=[{{UP}}][{{LOW}}])'
+examples = [["Ivan M. Havel", "Ivan M.~Havel"]]
+
+[[rule]]
+id = "symbol"
+description = "Symbols § © † № stay with what follows."
+pattern = '[§©†№]( )'
+examples = [["§ 5", "§~5"], ["© 2025", "©~2025"]]
+
+[[rule]]
+id = "dash-not-line-start"
+description = "Dash, slash or ampersand must not start a line; glue them to the previous word."
+pattern = '(?<=\S)( )(?=[–—/&] )'
+examples = [["Praha – Brno", "Praha~– Brno"], ["Jan / Praha", "Jan~/ Praha"]]
+
+[[rule]]
+id = "place-number"
+description = "Praha 1, vložka 70, oddíl N – name and number stay together."
+pattern = '\b(?:Praha|Praze|Prahy|Brno|vložka|oddíl|značkou|čp\.|č\. p\.)( )(?=\d+\b|N\b)'
+examples = [["Praha 1", "Praha~1"], ["oddíl N, vložka 70", "oddíl~N, vložka~70"]]
+
+[[rule]]
+id = "file-mark"
+description = "Court file mark N 70."
+pattern = '\bN( )(?=\d)'
+examples = [["značkou N 70", "značkou~N~70"]]
+
+[[rule]]
+id = "short-number-word"
+description = "Short number and the counted word: 598 projektů, 14 vybraných."
+pattern = '(?<![\w.,])\d{1,3}( )(?=[{{LOW}}])'
+examples = [["598 projektů", "598~projektů"], ["14 vybraných", "14~vybraných"], ["120 m2 šindele", "120~m2 šindele"]]
+counter = ["m2 šindele", "F1 závod"]
+
+[[rule]]
+id = "phone"
+description = "Phone number +420 776 575 114 stays together."
+pattern = '\+\d{3}(?: \d{3}){3}'
+group = 0
+examples = [["+420 776 575 114", "+420~776~575~114"]]
+
+# ------------------------------------------------------------------ no-break spans
+# Text matched here gets the "nb" character style (No Break) in InDesign.
+# examples = [input, text that must be one span, kind (default "nb")]
+
+[[nobreak]]
+id = "phone"
+pattern = '\+\d{3}(?:[   ]\d{3}){3}'
+examples = [["tel. +420 776 575 114", "+420~776~575~114"]]
+
+[[nobreak]]
+id = "bank-account"
+pattern = '\b\d+-\d+/\d{4}\b'
+examples = [["účet 10006-15531111/0100", "10006-15531111/0100"]]
+
+[[nobreak]]
+id = "slash-number"
+description = "Account without prefix, law number 89/2012."
+pattern = '\b\d+/\d{4}\b'
+examples = [["účet 15531111/0100", "15531111/0100"]]
+
+[[nobreak]]
+id = "email"
+pattern = '[\w.\-]+@[\w\-]+(?:\.[\w\-]+)+'
+examples = [["pište na info@nadace-of.cz.", "info@nadace-of.cz"]]
+
+[url]
+description = "Web addresses. Up to `short` characters they never break; longer ones get the url style (no hyphenation, may wrap after /)."
+pattern = '(?:https?://)?www\.[^\s,()]+|https?://[^\s,()]+'
+short = 32
+trim = ".:;"
+examples = [
+  ["viz www.nadace-of.cz.", "www.nadace-of.cz", "nb"],
+  ["https://www.example.com/velmi/dlouha/adresa/stranky", "https://www.example.com/velmi/dlouha/adresa/stranky", "url"],
+]
+
+# ------------------------------------------------------------------ checks
+# Reported in the build report as places the rules probably missed.
+
+[[check]]
+id = "one-letter-left"
+message = "one-letter word followed by a plain space"
+pattern = '(?:^|\s)[KkSsVvZzOoUuAaIi] '
+examples = ["jde v pondělí"]
+counter = ["jde v~pondělí"]
+
+[[check]]
+id = "number-space-number"
+message = "number with a plain space"
+pattern = '\d \d'
+examples = ["12 345"]
+counter = ["12^345"]
+
+[[check]]
+id = "double-space"
+message = "double space"
+pattern = '\S {2,}\S'
+examples = ["a  b"]
+
+[[check]]
+id = "straight-quote"
+message = "straight quote"
+pattern = '"'
+examples = ['řekl "ano"']

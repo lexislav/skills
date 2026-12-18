@@ -1,0 +1,40 @@
+# Lessons from real jobs
+
+Add an entry after each job: what worked, what the designer had to fix, and what InDesign or
+Affinity did differently. When a lesson repeats, turn it into a rule in SKILL.md or the scripts.
+
+## 2026-10 – Annual report of a Czech foundation, 215 × 215 mm (first job)
+
+- **Source:** Word → PDF, 39 pages: 28 text, 11 scanned audit/financial pages. Reference: the
+  2018 edition as PDF. That design became `presets/annual-report-215-square`.
+- **PDF line rejoining** works well with these break rules:
+  - an empty line,
+  - a short line ending with `.:!?“`,
+  - a change of font size,
+  - a list marker.
+
+  About 10 % of paragraphs still needed manual review: bold labels glued to the next
+  paragraph, a name merged with its bio.
+- **Word formatting was unreliable:** whole answers in italics, bold split mid-word ("B" +
+  "ývalá"). Styles were assigned by meaning instead.
+- **A forced break before a long URL** in a justified paragraph looked terrible. Fix: the URL
+  goes in its own paragraph.
+- **The TOC with tab stops** wrapped in a 2-column frame in Affinity. Fix: TOC story `cols=1`.
+- **InDesign:** the user opened the IDML and said it "seems to be working" (2026-11-04).
+  Not yet confirmed one by one:
+  - span columns,
+  - bullets (×) and the numbered list,
+  - OpenType superscript,
+  - folio rotation,
+  - Smart Text Reflow.
+
+  Record anything the designer has to fix.
+
+## 2026-12 – generalised into idml-publisher
+
+- The Czech rules moved to `languages/cs/rules.toml` with examples as tests. Converting them
+  turned up two bugs that the old code had:
+  - "vložka 70": only single-digit numbers were kept together;
+  - "m2 šindele": the digit in "m2" was treated as a short number.
+- Affinity reuses an already-open document with the same path, so a rebuilt file looked
+  unchanged. Use a new filename for each check.

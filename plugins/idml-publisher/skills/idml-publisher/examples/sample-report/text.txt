@@ -1,0 +1,26 @@
+# Tagged text generated from source.md (extract.py --map perex=quote), then reviewed.
+
+=== 01 Úvod | cols=1
+@h1 Výroční zpráva 2025
+@quote Spolek Příkladová krajina, z. s. pečuje o drobné památky v krajině. V roce 2025 jsme opravili 14 křížků, 3 kapličky a jednu studánku.
+@text Vážení přátelé, rok 2025 byl pro nás rokem, kdy se z malé iniciativy stala organizace s vlastní kanceláří. Za podporu děkujeme všem dárcům i dobrovolníkům, kteří s námi v létě strávili celkem 1 840 hodin práce v terénu.
+@text Do sbírky se zapojilo 312 dárců a vybrali jsme 1 254 300 Kč. Pomohl i grant ve výši 2 mil. Kč od kraje. Podrobnosti najdete na www.priklad.cz.
+@text {i:Jana Nováková, předsedkyně spolku}
+
+=== 02 Projekty
+@h1 Projekty
+@h2 Kaplička sv. Anny
+@text Oprava proběhla od 1. dubna do 30. září 2025. Na střechu jsme použili 120 m2 šindele a 15 % nákladů pokryla obec. Práce vedl Ing. Petr Svoboda z firmy Tesařství Svoboda s. r. o.
+@h2 Studánka u Lipové
+@odr vyčištění pramene a nová skruž,
+@odr informační tabule o historii místa,
+@odrk úprava cesty v délce 2 km.
+@text Projekt podpořila nadace podle zákona č. 89/2012 Sb. Plnou zprávu najdete na https://www.priklad.cz/projekty/studanka-u-lipove-zaverecna-zprava-2025.
+
+=== 03 Kontakty | cols=1
+@h2 Kontakty
+@textr Spolek Příkladová krajina, z. s.
+@textr Náměstí 12, 110 00 Praha 1
+@textr IČO 123 45 678
+@textr tel. +420 777 123 456, e-mail info@priklad.cz
+@text číslo účtu 123456789/0100
