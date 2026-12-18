@@ -25,6 +25,7 @@ CORE = REPO / "shared" / "text-core"
 SKILLS = [
     "plugins/idml-publisher/skills/idml-publisher",
     "plugins/epub-publisher/skills/epub-publisher",
+    "plugins/pdf-publisher/skills/pdf-publisher",
 ]
 SHARED = [
     "scripts/typography.py",
